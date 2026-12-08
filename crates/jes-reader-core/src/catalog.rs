@@ -124,18 +124,33 @@ pub fn message_page_url(id: &str) -> Option<String> {
         })
 }
 
-/// IBM Docs search page for a message ID or abend code.
-pub fn docs_url(term: &str) -> String {
-    let term: String = term
-        .chars()
+/// A message ID or abend code escaped for a URL: national characters
+/// (`$`, `#`, `@`) are percent-encoded.
+fn url_escape(term: &str) -> String {
+    term.chars()
         .map(|c| match c {
             '$' => "%24".to_owned(),
             '#' => "%23".to_owned(),
             '@' => "%40".to_owned(),
             c => c.to_string(),
         })
-        .collect();
-    format!("https://www.ibm.com/docs/en/search/{term}")
+        .collect()
+}
+
+/// IBM Docs search page for a message ID or abend code.
+pub fn docs_url(term: &str) -> String {
+    format!("https://www.ibm.com/docs/en/search/{}", url_escape(term))
+}
+
+/// New GitHub issue asking for a message or abend code to be added to the
+/// catalog: the "Message or abend" form, with the title and the ID field
+/// filled in. The example line stays for the user to write, anonymized.
+pub fn catalog_issue_url(term: &str) -> String {
+    let term = url_escape(term);
+    format!(
+        "{}/issues/new?template=message.yml&labels=catalog&title=Catalog%3A%20{term}&id={term}",
+        env!("CARGO_PKG_REPOSITORY")
+    )
 }
 
 /// Abend code and reason at the start of an IBM data management message
@@ -244,6 +259,15 @@ mod tests {
         assert_eq!(
             docs_url("$HASP395"),
             "https://www.ibm.com/docs/en/search/%24HASP395"
+        );
+    }
+
+    #[test]
+    fn catalog_issue_urls() {
+        assert_eq!(
+            catalog_issue_url("$HASP999"),
+            "https://github.com/Peariforme/jes-reader/issues/new?template=message.yml\
+             &labels=catalog&title=Catalog%3A%20%24HASP999&id=%24HASP999"
         );
     }
 
