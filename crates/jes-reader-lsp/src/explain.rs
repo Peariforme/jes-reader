@@ -1,7 +1,9 @@
 //! Hovers from the catalog: message IDs and abend codes, wherever they
 //! appear (`IEF472I … SYSTEM=0C7`, `*S0C7` in the step table, `ABEND806-04`).
 
-use jes_reader_core::catalog::{ZOS_RELEASE, catalog, docs_url, leading_abend, message_page_url};
+use jes_reader_core::catalog::{
+    ZOS_RELEASE, catalog, catalog_issue_url, docs_url, leading_abend, message_page_url,
+};
 use jes_reader_core::{Dd, Message};
 
 /// Message whose ID is under byte column `column` of line `line`.
@@ -27,7 +29,10 @@ pub fn message_hover(message: &Message) -> String {
         None => format!("[{id} in IBM Docs]({search})"),
     };
     let Some(entry) = catalog().message(id) else {
-        return format!("**{id}**\n\nNot in the JES Reader catalog yet.\n\n{link}");
+        return format!(
+            "**{id}**\n\nNot in the JES Reader catalog yet: [ask for it on GitHub]({}).\n\n{link}",
+            catalog_issue_url(id)
+        );
     };
     let mut out = format!("**{id}** · {}\n\n{}", entry.title, entry.summary);
     if let Some((code, reason)) = leading_abend(&message.text)
@@ -166,5 +171,16 @@ mod tests {
             "{text}"
         );
         assert!(message_at(&dd, 0, 12).is_none());
+
+        let dd = jes_reader_core::parse_file(
+            "JOB00901/JES2/JESYSMSG.txt",
+            " IEF999I SOMETHING UNKNOWN\n",
+        );
+        let text = message_hover(message_at(&dd, 0, 3).unwrap());
+        assert!(text.contains("Not in the JES Reader catalog yet"), "{text}");
+        assert!(
+            text.contains("/issues/new?template=message.yml&labels=catalog&title=Catalog%3A%20IEF999I&id=IEF999I"),
+            "{text}"
+        );
     }
 }
