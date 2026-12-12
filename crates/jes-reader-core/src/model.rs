@@ -26,6 +26,9 @@ pub enum Severity {
     Severe,
     /// `A`: operator action required.
     Action,
+    /// `U`: unrecoverable (Enterprise COBOL compiler, `IGYPP5294-U`): the
+    /// compilation stopped.
+    Unrecoverable,
 }
 
 impl Severity {
@@ -40,6 +43,7 @@ impl Severity {
             'E' => Some(Self::Error),
             'S' => Some(Self::Severe),
             'A' => Some(Self::Action),
+            'U' => Some(Self::Unrecoverable),
             _ => None,
         }
     }
@@ -73,6 +77,49 @@ pub struct Message {
     pub text: String,
     /// JCL statement number (`STMT NO.` column of JESYSMSG).
     pub statement: Option<u32>,
+    /// Where an Enterprise COBOL compiler message (`IGYPS2121-S`) points
+    /// in the program source; `None` for any other message.
+    pub compiler: Option<CompilerMessage>,
+}
+
+/// Source position of a compiler message in an Enterprise COBOL listing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompilerMessage {
+    /// Source line numbers (the listing's `LineID` column): the line the
+    /// message is printed for, then those of `Same message on line:`.
+    /// Empty for a message about the whole compilation (options, storage).
+    pub line_ids: Vec<u32>,
+    /// True for a message embedded in the source listing, under the line it
+    /// is about (`==000025==> IGYPS2121-S …`); false for an entry of the
+    /// message summary at the end of the compilation.
+    pub embedded: bool,
+}
+
+/// One program compiled by Enterprise COBOL, in the compiler listing
+/// (`SYSPRINT` of an `IGYCRCTL` step).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Compilation {
+    /// Program name, from `End of compilation n,  program NAME, …`.
+    pub program: Option<String>,
+    /// Lines of the listing that belong to this program.
+    pub lines: Range<usize>,
+    /// Line of `End of compilation …`, if the listing has it.
+    pub end_line: Option<usize>,
+    /// Highest message severity as a return code (0, 4, 8, 12 or 16), from
+    /// the `End of compilation` line (`no statements flagged` is 0).
+    pub highest_severity: Option<u16>,
+    /// Source lines of the listing: `(LineID, line in the DD)`.
+    pub source_lines: Vec<(u32, usize)>,
+}
+
+impl Compilation {
+    /// Line of the DD where source line `line_id` is printed.
+    pub fn source_line(&self, line_id: u32) -> Option<usize> {
+        self.source_lines
+            .iter()
+            .find(|(id, _)| *id == line_id)
+            .map(|(_, line)| *line)
+    }
 }
 
 /// Outcome of a step.
@@ -233,9 +280,16 @@ pub struct Dd {
     pub statements: Vec<Statement>,
     /// End of job (JESMSGLG).
     pub job_end: Option<JobEnd>,
+    /// Programs compiled, when the DD is an Enterprise COBOL listing.
+    pub compilations: Vec<Compilation>,
 }
 
 impl Dd {
+    /// Compilation of the listing that holds line `line`.
+    pub fn compilation_at(&self, line: usize) -> Option<&Compilation> {
+        self.compilations.iter().find(|c| c.lines.contains(&line))
+    }
+
     /// JCL statement with this number (JESJCL).
     pub fn statement(&self, number: u32) -> Option<&Statement> {
         self.statements.iter().find(|st| st.number == number)
@@ -317,6 +371,10 @@ mod tests {
         );
         assert_eq!(Severity::from_message_id("IEF450S"), Some(Severity::Severe));
         assert_eq!(Severity::from_message_id("IEA995A"), Some(Severity::Action));
+        assert_eq!(
+            Severity::from_message_id("IGYPP5294-U"),
+            Some(Severity::Unrecoverable)
+        );
     }
 
     #[test]
@@ -408,6 +466,7 @@ mod tests {
                 statement(51, Procedure, "GO", "EXEC"),
             ],
             job_end: None,
+            compilations: Vec::new(),
         };
         let number = |s: &Step| dd.exec_statement(s).map(|st| st.number);
         assert_eq!(number(&step("COBRUN", Some("GO"))), Some(46));

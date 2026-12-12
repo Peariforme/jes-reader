@@ -1,0 +1,26 @@
+---
+source: crates/jes-reader-core/tests/corpus.rs
+expression: "render(&relative, &dd)"
+---
+file: JOB09001/COBOL/COBRUN/SYSPRINT.txt
+DD SYSPRINT (Other), ASA: yes, 231 lines
+job: ? JOB09001
+
+messages:
+  L137-138 col.14-24 IGYPS2096-S [embedded, source 48] An incomplete condition was found in a conditional expression.  The operand(s) was(were) discarded.
+  L165 col.14-24 IGYPS2121-S [embedded, source 71] "FIRST-INN" was not defined as a data-name.  The statement was discarded.
+  L169 col.14-24 IGYPS2121-S [embedded, source 72] "FIRST-INN" was not defined as a data-name.  The statement was discarded.
+  L216-217 col.10-20 IGYPS2096-S [summary, source 48] An incomplete condition was found in a conditional expression.  The operand(s) was(were) discarded.
+  L219-221 col.10-20 IGYPS2121-S [summary, source 71,72] "FIRST-INN" was not defined as a data-name.  The statement was discarded.
+
+compilations:
+  L1-231 program NAMES: highest severity 12, end L230, source lines 1 (L89) to 74 (L172)
+
+findings:
+  L137 error [IGYPS2096-S] Line 48: Incomplete condition: An incomplete condition was found in a conditional expression.  The operand(s) was(were) discarded.
+  L165 error [IGYPS2121-S] Line 71: Data name not defined: "FIRST-INN" was not defined as a data-name.  The statement was discarded.
+  L169 error [IGYPS2121-S] Line 72: Data name not defined: "FIRST-INN" was not defined as a data-name.  The statement was discarded.
+  L230 error [RC] Compilation of NAMES failed: highest severity 12 (severe errors)
+    ↳ L137 Cause: Line 48: Incomplete condition: An incomplete condition was found in a conditional expression.  The operand(s) was(were) discarded.
+    ↳ L165 Cause: Line 71: Data name not defined: "FIRST-INN" was not defined as a data-name.  The statement was discarded.
+    ↳ L169 Cause: Line 72: Data name not defined: "FIRST-INN" was not defined as a data-name.  The statement was discarded.

@@ -1,6 +1,7 @@
 //! Parsing of one DD. The parser never fails: what it does not recognize
 //! stays plain text, with no message and no step.
 
+mod compiler;
 mod jcl;
 mod msglg;
 mod other;
@@ -79,11 +80,13 @@ pub fn parse_dd(source: &DdSource, text: &str) -> Dd {
         steps: Vec::new(),
         statements: Vec::new(),
         job_end: None,
+        compilations: Vec::new(),
     };
     match kind {
         DdKind::JesMsgLg => msglg::parse(&lines, &mut dd),
         DdKind::JesJcl => jcl::parse(&lines, &mut dd),
         DdKind::JesYsMsg => sysmsg::parse(&lines, &mut dd),
+        DdKind::Other if compiler::is_listing(&lines) => compiler::parse(&lines, &mut dd),
         DdKind::Other => other::parse(&lines, &mut dd),
     }
     if offset != 0 {
@@ -215,6 +218,7 @@ impl Messages {
             text: line[id_columns.end..].trim().to_owned(),
             id_columns,
             statement,
+            compiler: None,
         });
         self.open = true;
     }

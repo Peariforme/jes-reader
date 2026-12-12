@@ -5,3 +5,6 @@ expression: "render(&relative, &dd)"
 file: JOB00896/COBOL/COBRUN/SYSPRINT.txt
 DD SYSPRINT (Other), ASA: yes, 120 lines
 job: ? JOB00896
+
+compilations:
+  L1-120 program ABEND0C7: highest severity 0, end L119, source lines 1 (L89) to 12 (L100)
