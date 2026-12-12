@@ -28,10 +28,10 @@ Hover a message ID or an abend code for:
 - a short explanation, in our own words;
 - the meaning of the reason code when it is known (`S013-18`: member not found);
 - what to check;
-- a link to IBM Docs: the message page of the z/OS 3.2 documentation for z/OS messages (`IEF`, `IEC`, `IGD`, `IEA`, `CSV`, `IDC`, `ICH`, `IRR`, `$HASP`, `CEE`), and a search for the others.
+- a link to IBM Docs: the message page of the z/OS 3.2 documentation for z/OS messages (`IEF`, `IEC`, `IGD`, `IEA`, `CSV`, `IDC`, `ICH`, `IRR`, `$HASP`, `CEE`, `IEW`, `IEB`, `IOS`, `ADR`, `ARC`), and a search for the others.
 
 ![Hover on an abend code: explanation, reason code, what to check, link to IBM Docs](../images/hover.png)
 
 Abend codes are recognized wherever they appear: `SYSTEM=0C7`, `*S0C7`, `ABEND=U4038`, `ABEND806-04`.
 
-The catalog covers about 70 common messages and 20 abend codes, among them IDCAMS, Language Environment, COBOL, Db2 and IMS messages. Every other message still gets its link to IBM Docs.
+The catalog covers about 330 common messages and 70 abend codes: JES2, JCL conversion and allocation, OPEN, CLOSE and end-of-volume errors, SMS, the binder, IEBGENER and IEBCOPY, IDCAMS, Language Environment, COBOL, RACF, TSO/E and REXX, DFSORT, Db2, IMS, z/OS UNIX and DFSMSdss. Every other message still gets its link to IBM Docs.

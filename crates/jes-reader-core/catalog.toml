@@ -28,6 +28,49 @@ summary = "JES2 selected the job and an initiator started running it."
 title = "Job ended"
 summary = "The job finished. The message gives the highest step return code (RC=), the abend code (ABEND=), or nothing after a JCL error."
 
+[messages."$HASP100"]
+title = "Job read"
+summary = "JES2 read the job from the named input device or internal reader and put it on the input queue."
+
+[messages."$HASP101"]
+title = "Job held"
+summary = "The job is held on the queue (TYPRUN=HOLD, a held class, or an operator hold) and does not run until it is released."
+
+[messages."$HASP106"]
+severity = "error"
+title = "Job deleted before execution"
+summary = "JES2 deleted the job, or the operator cancelled it, before it started running. No step ran."
+action = "Look at the JES2 messages just before this one for the reason, such as a JOB statement error."
+
+[messages."$HASP110"]
+severity = "error"
+title = "Illegal JOB statement"
+summary = "JES2 could not process the JOB statement: its format is not valid, so the job was not run."
+action = "Check the JOB statement: job name, the space after it, continuation and quotes in the accounting or programmer fields."
+
+[messages."$HASP165"]
+title = "Job ended (notify)"
+summary = "Notification of the end of the job, sent to the user named in NOTIFY=. It gives the highest return code (MAXCC), the abend code, or JCL ERROR."
+
+[messages."$HASP250"]
+title = "Job purged"
+summary = "JES2 purged the job and its output from the spool."
+
+[messages."$HASP308"]
+severity = "warning"
+title = "Estimated time exceeded"
+summary = "The job used more time than estimated for it. JES2 only warns: the job keeps running until a TIME limit stops it (abend S322)."
+
+[messages."$HASP375"]
+severity = "warning"
+title = "Estimated output exceeded"
+summary = "The job wrote more lines, pages, bytes or cards than estimated for it. JES2 warns, and depending on the installation can cancel the job (abend S722)."
+action = "Look for a loop writing output, or raise the estimate (LINES= on the JOB statement or JOBPARM)."
+
+[messages."$HASP890"]
+title = "Job status"
+summary = "Answer to a JES2 display command: status, class, priority and other attributes of the job."
+
 # --- Job and step ends (MVS) --------------------------------------------
 
 [messages.IEF142I]
@@ -60,6 +103,79 @@ action = "The cause is in JESYSMSG: a numbered conversion message, or an allocat
 [messages.IEF677I]
 title = "JCL warnings"
 summary = "The converter issued warning messages for this job. They are listed in JESYSMSG, with the number of the JCL statement concerned."
+
+[messages.IEF373I]
+title = "Step start time"
+summary = "The step started at the time given (year, day of year and time)."
+
+[messages.IEF374I]
+title = "Step stop time"
+summary = "The step ended at the time given, with its CPU time and the virtual storage it used."
+
+[messages.IEF032I]
+title = "Step stop time"
+summary = "The step ended at the time given, followed by its CPU time, service units and the storage it used."
+
+[messages.IEF375I]
+title = "Job start time"
+summary = "The job started at the time given (year, day of year and time)."
+
+[messages.IEF376I]
+title = "Job stop time"
+summary = "The job ended at the time given, with its total CPU time."
+
+[messages.IEF033I]
+title = "Job stop time"
+summary = "The job ended at the time given, followed by its total CPU time."
+
+[messages.IEF403I]
+title = "Job started"
+summary = "Console message: the job started running."
+
+[messages.IEF404I]
+title = "Job ended"
+summary = "Console message: the job ended normally. A step may still have ended with a high return code."
+
+[messages.IEF452I]
+severity = "error"
+title = "Job not run, JCL error"
+summary = "The job did not start because of a JCL error found before execution."
+action = "The cause is in JESYSMSG: look for the numbered message next to the JCL statement in error."
+
+[messages.IEFC452I]
+severity = "error"
+title = "Job not run, JCL error"
+summary = "The converter found a JCL error, so the job did not start and no step ran."
+action = "The cause is in JESYSMSG: look for the numbered message next to the JCL statement in error."
+
+[messages.IEF251I]
+severity = "error"
+title = "Job cancelled"
+summary = "The job was cancelled, by the operator or because of an error, before or during allocation."
+
+[messages.IEF125I]
+title = "Logged on"
+summary = "A TSO user logged on."
+
+[messages.IEF126I]
+title = "Logged off"
+summary = "A TSO user logged off."
+
+[messages.IEF188I]
+title = "Problem program attributes"
+summary = "The started task or job was given the attributes of a normal problem program."
+
+[messages.IEF695I]
+title = "Started task user ID"
+summary = "A started procedure was started with the job name and the user ID and group given in the message."
+
+[messages.IEF196I]
+title = "Allocation message (hardcopy)"
+summary = "Copy of an allocation or disposition message (IEF237I, IEF285I…) written to the system log; the message ID that follows says what it is."
+
+[messages.IEF225D]
+title = "Restart question"
+summary = "Asks the operator whether the job may restart from the step or checkpoint given."
 
 # --- Allocation ---------------------------------------------------------
 
@@ -119,6 +235,131 @@ summary = "The SMS-managed data set was kept at the end of the step."
 title = "Data set deleted"
 summary = "The SMS-managed data set was deleted at the end of the step."
 
+[messages.IEFA108I]
+title = "Passed data set information found"
+summary = "The DD refers to a data set passed by an earlier step; the information passed is used for it (for example, MOD is treated as OLD)."
+
+[messages.IEF242I]
+title = "Allocation at abend"
+summary = "Start of the allocation messages for the step, when it runs after an abend (COND=EVEN or ONLY)."
+
+[messages.IEF210I]
+severity = "error"
+title = "Invalid unit"
+summary = "The UNIT parameter of a DD statement names a device type, group or address that does not exist on this system."
+action = "Check UNIT= on the DD statement, or remove it to let SMS choose."
+
+[messages.IEF253I]
+severity = "error"
+title = "Duplicate name on volume"
+summary = "A new data set could not be created because a data set with the same name is already on the volume."
+action = "Delete the old data set first, or use another name."
+
+[messages.IEF257I]
+severity = "error"
+title = "Space not available"
+summary = "The space requested for a new data set is not available on the volume."
+action = "Reduce the space requested, or allocate on another volume or storage group."
+
+[messages.IEF344I]
+severity = "error"
+title = "Allocation failed, system error"
+summary = "The allocation of the DD failed because of a data management error; the messages around it give the cause."
+
+[messages.IEF244I]
+severity = "warning"
+title = "Units not available"
+summary = "The step cannot get the devices it needs for now: it waits for them or fails, depending on the installation and the operator reply."
+
+[messages.IEF238D]
+title = "Allocation reply"
+summary = "Asks the operator for a device name, or to wait or cancel, when the devices the step needs are not available."
+
+[messages.IEF233A]
+title = "Mount request"
+summary = "Asks the operator to mount the volume given on the device given."
+
+[messages.IEF233D]
+title = "Mount request"
+summary = "Asks the operator to mount the volume given on the device given, or to reply to cancel."
+
+[messages.IEF234E]
+severity = "info"
+title = "Demount"
+summary = "The volume given can be removed from its device (K: keep, D: delete, R: retain)."
+
+[messages.IEF099I]
+severity = "warning"
+title = "Waiting for data sets"
+summary = "The job is waiting because a data set it needs is in use by another job (for example with DISP=OLD or NEW). It starts when the data set is free."
+
+[messages.IEF861I]
+severity = "warning"
+title = "Data sets in use"
+summary = "The data sets listed after this message (IEF863I) are held by other jobs, so this job waits for them."
+
+[messages.IEF863I]
+title = "Data set in use"
+summary = "Name of a data set this job is waiting for, with the job holding it."
+
+[messages.IEF877E]
+severity = "warning"
+title = "Units needed"
+summary = "The job needs devices that are not available now; the following lines say which. It waits for them."
+
+[messages.IEF283I]
+severity = "warning"
+title = "Disposition failed"
+summary = "A data set could not be deleted or uncataloged at the end of the step, as its disposition asked. A code in the message says why."
+
+[messages.IGD17001I]
+severity = "error"
+title = "Duplicate data set name on volume"
+summary = "SMS could not create the data set because a data set with the same name is already on the volume."
+action = "Delete the old data set, or catalog it and use DISP=OLD."
+
+[messages.IGD17272I]
+severity = "error"
+title = "No volume with enough space"
+summary = "SMS volume selection failed: no volume in the storage groups has enough space for the data set."
+action = "Reduce the primary space, add a secondary quantity, or ask for space in the storage group."
+
+[messages.IGD17273I]
+severity = "error"
+title = "Allocation failed on all volumes"
+summary = "SMS tried every volume it selected for the new data set, and the allocation failed on each one."
+action = "The messages before it say why; reduce the space or ask the storage team."
+
+[messages.IGD17045I]
+severity = "error"
+title = "Space not specified"
+summary = "A new SMS-managed data set has no SPACE parameter, and its data class gives none."
+action = "Add SPACE to the DD statement, or a DATACLAS that sets it."
+
+[messages.IGD17380I]
+title = "Storage group nearly full"
+summary = "The storage group used for the data set is estimated to be filled to the percentage given."
+
+[messages.IGD106I]
+title = "Data set passed"
+summary = "The SMS-managed data set was passed to a later step of the job."
+
+[messages.IGD01007I]
+title = "ACS routine message"
+summary = "A message written by an installation ACS routine (WRITE statement) while it chose the classes or storage group of a data set."
+
+[messages.IGD01008I]
+title = "ACS routine message"
+summary = "A message written by an installation ACS routine (WRITE statement) while it chose the classes or storage group of a data set."
+
+[messages.IGD01009I]
+title = "ACS routine message"
+summary = "A message written by an installation ACS routine (WRITE statement) while it chose the classes or storage group of a data set."
+
+[messages.IGD01010I]
+title = "ACS routine message"
+summary = "A message written by an installation ACS routine (WRITE statement) while it chose the classes or storage group of a data set."
+
 # --- JCL conversion -----------------------------------------------------
 
 [messages.IEFC001I]
@@ -145,6 +386,96 @@ summary = "A DD statement coded with SYSOUT or as in-stream data (*) also has a 
 severity = "warning"
 title = "DDNAME reference not resolved"
 summary = "A DD statement coded with DDNAME= in an earlier step was never resolved: the DD statement it names did not follow. The converter only warns."
+
+[messages.IEFC025I]
+severity = "info"
+title = "JCL modified by the installation"
+summary = "An installation exit changed the JCL statement above."
+
+[messages.IEFC605I]
+severity = "error"
+title = "Unidentified operation"
+summary = "The operation field of a JCL statement is not a valid one (JOB, EXEC, DD, PROC…): often a misspelling, a missing space after the name, or a statement that does not start with //."
+action = "Check the statement shown above the message."
+
+[messages.IEFC607I]
+severity = "error"
+title = "Job has no steps"
+summary = "The job has no EXEC statement, or none that could be processed."
+action = "Check that the EXEC statements are present and that the JCL before them has no error."
+
+[messages.IEFC611I]
+severity = "error"
+title = "Overridden step not found"
+summary = "A statement overrides or adds to a procedure step (stepname.ddname) that the procedure does not have."
+action = "Check the step names of the procedure in the expanded JCL."
+
+[messages.IEFC612I]
+severity = "error"
+title = "Procedure not found"
+summary = "The procedure named in an EXEC statement is not in the job's JCLLIB, the system procedure libraries, or in-stream."
+action = "Check the procedure name and the JCLLIB ORDER= libraries."
+
+[messages.IEFC621I]
+severity = "error"
+title = "Expected continuation not received"
+summary = "The statement ends with a comma, so the converter expected a continuation line, but the next line is not one."
+action = "Remove the trailing comma, or start the continuation between columns 4 and 16."
+
+[messages.IEFC622I]
+severity = "error"
+title = "Unbalanced parentheses"
+summary = "The parentheses of a parameter do not match."
+
+[messages.IEFC624I]
+severity = "error"
+title = "Incorrect use of a period"
+summary = "A period is in a place where it is not allowed, in the field given."
+
+[messages.IEFC627I]
+severity = "error"
+title = "Incorrect use of an ampersand"
+summary = "An ampersand (&) is used in a way the converter cannot accept in the field given, such as an undefined or misspelled symbol."
+
+[messages.IEFC630I]
+severity = "error"
+title = "Unidentified keyword"
+summary = "A keyword parameter is not valid on this statement: a misspelling, or a parameter of another statement type."
+
+[messages.IEFC632I]
+severity = "error"
+title = "Too many positional parameters"
+summary = "A parameter has more positional values than it accepts."
+
+[messages.IEFC642I]
+severity = "error"
+title = "Excessive parameter length"
+summary = "A parameter value is longer than allowed, for example PARM over 100 characters or a name over 8."
+
+[messages.IEFC657I]
+severity = "warning"
+title = "Symbol not used"
+summary = "A symbol is set (SET, PROC or EXEC) but no statement uses it: often a misspelled symbol."
+
+[messages.IEFC662I]
+severity = "error"
+title = "Invalid label"
+summary = "The name field of the statement is not valid: it must start with a letter or national character and have at most 8 characters."
+
+[messages.IEF643I]
+severity = "error"
+title = "Unidentified positional parameter"
+summary = "A positional value in the field given (DISP, for example) is not one this parameter accepts."
+
+[messages.IEF644I]
+severity = "error"
+title = "Invalid numeric value"
+summary = "A value in the field given should be numeric and is not, or is out of range."
+
+[messages.IEF645I]
+severity = "error"
+title = "Invalid referback"
+summary = "A backward reference (*.stepname.ddname) names a step or DD statement that does not exist earlier in the job."
 
 # --- Data management ----------------------------------------------------
 
@@ -178,6 +509,148 @@ title = "Out of space (E37)"
 summary = "A data set used all its extents or all the space available on its volumes."
 action = "Increase the space, allow more volumes, or compress the partitioned data set."
 
+[messages.IEC020I]
+severity = "error"
+title = "I/O error (001)"
+summary = "An input/output error, or a record that does not fit the data set attributes, ends the step with abend S001. The fields give the reason code, job, step, DD, device, volume and data set."
+action = "Check that the RECFM, LRECL and BLKSIZE of the program match the data set, and that the data set is not damaged."
+
+[messages.IEC036I]
+severity = "error"
+title = "Invalid record (002)"
+summary = "A record or block is larger than the data set allows, which ends the step with abend S002."
+action = "Compare the record length written by the program with the LRECL and BLKSIZE of the data set."
+
+[messages.IEC142I]
+severity = "error"
+title = "OPEN failed (113)"
+summary = "OPEN failed with abend S113, usually an I/O error while reading the data set label or tape label."
+
+[messages.IEC143I]
+severity = "error"
+title = "OPEN failed (213)"
+summary = "OPEN failed with abend S213: the data set was not found on the volume named by the catalog or the DD statement."
+action = "Check that the data set really is on that volume, or uncatalog the obsolete catalog entry."
+
+[messages.IEC144I]
+severity = "error"
+title = "OPEN failed (313)"
+summary = "OPEN failed with abend S313: an I/O error while reading the data set control block on the volume."
+
+[messages.IEC145I]
+severity = "error"
+title = "OPEN failed (413)"
+summary = "OPEN failed with abend S413: a problem with the volume or device for the data set, such as no volume serial for an input data set or a volume that could not be mounted."
+action = "Check VOL=SER and UNIT on the DD statement, and that the data set is cataloged."
+
+[messages.IEC146I]
+severity = "error"
+title = "OPEN failed (513)"
+summary = "OPEN failed with abend S513: a tape data set could not be opened because the volume is already in use by another data set of the job."
+
+[messages.IEC147I]
+severity = "error"
+title = "OPEN failed (613)"
+summary = "OPEN failed with abend S613: an error with the tape labels or tape positioning."
+action = "Check the LABEL parameter (label type and file sequence number) on the DD statement."
+
+[messages.IEC148I]
+severity = "error"
+title = "OPEN failed (713)"
+summary = "OPEN failed with abend S713: the program tried to write over a data set whose expiration date has not passed, and the operator did not allow it."
+
+[messages.IEC149I]
+severity = "error"
+title = "OPEN failed (813)"
+summary = "OPEN failed with abend S813: the data set name in the tape label does not match the one on the DD statement."
+action = "Check the data set name and the file sequence number (LABEL=) of the tape data set."
+
+[messages.IEC150I]
+severity = "error"
+title = "OPEN failed (913)"
+summary = "OPEN failed with abend S913: the job is not authorized to access the data set, or to open it in that mode."
+action = "Look for the security message (ICH408I) that names the resource and the access requested."
+
+[messages.IEC151I]
+severity = "error"
+title = "OPEN failed (A13)"
+summary = "OPEN failed with abend SA13: the tape file was not found at the position given by the label, or the tape volume does not have it."
+
+[messages.IEC152I]
+severity = "error"
+title = "OPEN failed (B13)"
+summary = "OPEN failed with abend SB13, an error while setting up a printer (forms control or character set)."
+
+[messages.IEC161I]
+severity = "warning"
+title = "VSAM OPEN warning or error"
+summary = "VSAM reports a problem while opening a data set, with a return code. Some codes are warnings and the open goes on (056: the data set was not closed properly, run VERIFY), others make the open fail."
+action = "Look up the return code; for an open failure the program usually reports a VSAM error or a file status."
+
+[messages.IEC070I]
+severity = "error"
+title = "VSAM end-of-volume error"
+summary = "VSAM could not extend a data set or move to its next volume, for example because there is no more space. The return code says why."
+
+[messages.IEC217I]
+severity = "error"
+title = "CLOSE failed (B14)"
+summary = "CLOSE of a partitioned data set member failed with abend SB14: the directory is full, or a member with the same name already exists."
+action = "Compress the library or reallocate it with more directory blocks."
+
+[messages.IEC022I]
+severity = "error"
+title = "End of volume error (137)"
+summary = "An I/O or label error on tape at end of volume ended the step with abend S137."
+
+[messages.IEC023I]
+severity = "error"
+title = "End of volume error (237)"
+summary = "A block count or label error at end of volume ended the step with abend S237."
+
+[messages.IEC026I]
+severity = "error"
+title = "End of volume error (637)"
+summary = "An error at end of volume or between concatenated data sets ended the step with abend S637, for example concatenated data sets with different attributes."
+
+[messages.IEC027I]
+severity = "error"
+title = "End of volume error (737)"
+summary = "An I/O error or missing volume at end of volume ended the step with abend S737, for example a member or data set of a concatenation that cannot be found."
+
+[messages.IEC028I]
+severity = "error"
+title = "End of volume error (837)"
+summary = "The data set needs another volume but cannot get one, which ends the step with abend S837."
+
+[messages.IEC033I]
+severity = "error"
+title = "End of volume error (937)"
+summary = "A security or password check failed while moving to the next volume, which ends the step with abend S937."
+
+[messages.IEC331I]
+title = "Catalog management error"
+summary = "Catalog management returned an error, with its return and reason codes and the module that found it; the messages that follow describe the request."
+
+[messages.IEC501A]
+title = "Tape mount"
+summary = "Asks the operator to mount the tape volume given."
+
+[messages.IEC501E]
+severity = "info"
+title = "Tape mount"
+summary = "Asks the operator to mount the tape volume given."
+
+[messages.IEC502E]
+severity = "info"
+title = "Tape demount"
+summary = "The tape volume can be removed from its device."
+
+[messages.IOS000I]
+severity = "warning"
+title = "I/O error"
+summary = "An input/output error on a device, with the device address and the sense data. The program may then fail with an I/O abend."
+
 # --- Program fetch ------------------------------------------------------
 
 [messages.CSV003I]
@@ -190,6 +663,11 @@ action = "Check the program name and the load libraries of the step."
 title = "Abend 806 details"
 summary = "Job and step of the module-not-found abend reported just before."
 
+[messages.CSV031I]
+severity = "error"
+title = "Library access failed"
+summary = "The system could not read the library holding the module to load, for example after an I/O error or because it is not authorized. The step usually ends with abend S106 or S806."
+
 # --- Dumps --------------------------------------------------------------
 
 [messages.IEA995I]
@@ -199,6 +677,108 @@ summary = "Summary of the abend: completion code, failing program status word, r
 [messages.IEA848I]
 title = "No dump"
 summary = "No dump was taken for this abend, because of the system or installation settings."
+
+[messages.IEA611I]
+title = "SVC dump taken"
+summary = "A system (SVC) dump was written, completely or partially, to the dump data set named."
+
+[messages.IEA794I]
+title = "SVC dump captured"
+summary = "An SVC dump was captured in storage and is being written to a dump data set."
+
+[messages.IEA993I]
+title = "SYSMDUMP taken"
+summary = "A SYSMDUMP of the failing address space was written to the data set named."
+
+[messages.IEA705I]
+severity = "error"
+title = "GETMAIN failed"
+summary = "A request for virtual storage failed; the system code (such as 878-10 or 80A-10) and the storage areas follow. The step usually ends with that abend."
+action = "Increase REGION, or look for a program that keeps getting storage without freeing it."
+
+[messages.IEA989I]
+title = "SLIP trap matched"
+summary = "A SLIP trap set by the installation matched; it may take a dump, but does not by itself mean that the job failed."
+
+# --- Binder (link-edit) -------------------------------------------------
+
+[messages.IEW2008I]
+title = "Binder processing completed"
+summary = "The binder finished, with its return code. It becomes the return code of the link-edit step."
+
+[messages.IEW2322I]
+title = "Control statement"
+summary = "Echo of a binder control statement (INCLUDE, NAME, ENTRY…) read from SYSLIN or SYSIN."
+
+[messages.IEW2278I]
+title = "Binder options"
+summary = "The options the binder was invoked with (PARM of the link-edit step)."
+
+[messages.IEW2650I]
+title = "Entry point defaulted"
+summary = "No entry point was given (ENTRY statement or option), so the binder used the first section of the module."
+
+[messages.IEW2454W]
+title = "Unresolved symbol, no autocall"
+summary = "An external symbol (a called routine) is not resolved, and automatic call was not requested (NCAL). The module may fail when it calls it."
+action = "Include the module that defines the symbol, or remove NCAL."
+
+[messages.IEW2456E]
+title = "Unresolved symbol"
+summary = "An external symbol (a called routine) could not be found in the autocall libraries (SYSLIB). The module is incomplete and may abend when it calls it."
+action = "Check the name of the called routine and that its library is in the SYSLIB concatenation."
+
+[messages.IEW2480W]
+title = "Symbol already defined"
+summary = "An external symbol is defined more than once in the input; the binder keeps the first definition."
+
+[messages.IEW2646W]
+title = "RMODE conflict"
+summary = "The RMODE of a section conflicts with the RMODE requested for the module; the binder uses the requested one."
+
+[messages.IEW2651W]
+title = "AMODE conflict"
+summary = "The AMODE of a section conflicts with the AMODE requested for the module; the binder uses the requested one."
+
+# --- Utilities (IEBGENER, IEBCOPY) --------------------------------------
+
+[messages.IEB351I]
+title = "I/O error"
+summary = "IEBGENER or IEBCOPY stopped on an I/O error in the data set and DD given."
+
+[messages.IEB352I]
+title = "Output attributes copied"
+summary = "The output data set had no record format, length or block size, so they were copied from the input."
+
+[messages.IEB311I]
+severity = "error"
+title = "Conflicting DCB parameters"
+summary = "IEBGENER found record format, record length or block size values that conflict between input and output, or within one data set."
+action = "Compare the DCB attributes of SYSUT1 and SYSUT2."
+
+[messages.IEB1013I]
+title = "Copy from / to"
+summary = "IEBCOPY names the input and output libraries of the copy that starts."
+
+[messages.IEB154I]
+title = "Member copied"
+summary = "IEBCOPY copied the member named."
+
+[messages.IEB167I]
+title = "Members copied"
+summary = "IEBCOPY lists the members it copied or loaded."
+
+[messages.IEB144I]
+title = "Unused tracks"
+summary = "Number of unused tracks left in the output library after the copy."
+
+[messages.IEB149I]
+title = "Unused directory blocks"
+summary = "Number of unused directory blocks left in the output library after the copy."
+
+[messages.IEB147I]
+title = "IEBCOPY ended"
+summary = "End of IEBCOPY, with the highest severity code of the run. It becomes the step return code."
 
 # --- IDCAMS -------------------------------------------------------------
 
@@ -250,6 +830,88 @@ summary = "IDCAMS could not process the data set named in the message; the messa
 [messages.IDC3351I]
 title = "VSAM I/O error"
 summary = "A VSAM request failed with the return code given in the message, for example while REPRO read or wrote a data set."
+
+[messages.IDC0014I]
+title = "Last condition code"
+summary = "Value of LASTCC, the condition code of the last IDCAMS command, printed by a modal command or at the end."
+
+[messages.IDC0548I]
+title = "Members not deleted"
+summary = "DELETE could not delete one or more members; the messages before it name them and say why."
+
+[messages.IDC0508I]
+title = "Data allocation status"
+summary = "DEFINE allocated the data component of the VSAM cluster on the volume given."
+
+[messages.IDC0509I]
+title = "Index allocation status"
+summary = "DEFINE allocated the index component of the VSAM cluster on the volume given."
+
+[messages.IDC0512I]
+title = "Name generated"
+summary = "DEFINE generated the name given for a component (data or index) that had none."
+
+[messages.IDC0181I]
+title = "Storage class used"
+summary = "The SMS storage class assigned to the data set DEFINE created."
+
+[messages.IDC0182I]
+title = "Management class used"
+summary = "The SMS management class assigned to the data set DEFINE created."
+
+[messages.IDC0531I]
+title = "Entry altered"
+summary = "ALTER changed the catalog entry named."
+
+[messages.IDC1566I]
+title = "Entry not listed"
+summary = "LISTCAT could not list the entry named, usually because it is not in the catalog."
+
+[messages.IDC3202I]
+title = "Text bypassed until next command"
+summary = "After a syntax error, IDCAMS skipped the rest of the command; it goes on with the next one."
+
+[messages.IDC3203I]
+title = "Invalid item"
+summary = "A value in the command does not follow the rules for its parameter (length, characters, form)."
+
+[messages.IDC3205I]
+title = "Misplaced delimiter"
+summary = "A delimiter (parenthesis, comma) is not where IDCAMS expects it in the command."
+
+[messages.IDC3211I]
+title = "Improper keyword"
+summary = "A keyword is not valid for this IDCAMS command, or is misspelled."
+
+[messages.IDC3300I]
+title = "Error opening data set"
+summary = "IDCAMS could not open the data set named; the message after it gives the reason."
+
+[messages.IDC3301I]
+title = "Error closing data set"
+summary = "IDCAMS could not close the data set named; the message after it gives the reason."
+
+[messages.IDC3308I]
+title = "Duplicate record"
+summary = "REPRO found a record whose key is already in the output data set; the record is not copied."
+action = "Use REPLACE to overwrite existing records, or remove the duplicates from the input."
+
+[messages.IDC3314I]
+title = "Record out of sequence"
+summary = "REPRO found a record whose key is not higher than the key before it, so it cannot be loaded into a key-sequenced data set."
+action = "Sort the input on the key before the REPRO."
+
+[messages.IDC3321I]
+title = "OPEN/CLOSE/EOV abend exit taken"
+summary = "Data management found an error while IDCAMS opened, closed or extended a data set; the abend code and the IEC message of the error are printed with it."
+
+[messages.IDC3330I]
+title = "Names not found"
+summary = "Some entries or members named in the command were not found."
+
+[messages.IDC3350I]
+title = "I/O error"
+summary = "Text of an I/O error (SYNAD message) found while IDCAMS read or wrote a data set."
 
 # --- Language Environment and COBOL --------------------------------------
 
@@ -311,6 +973,53 @@ title = "File attribute mismatch"
 summary = "On OPEN, the file described in the program does not match the data set: record format, record length or organization."
 action = "Compare the FD of the file with the DCB of the data set (RECFM, LRECL)."
 
+[messages.CEE3202S]
+title = "Privileged operation exception (0C2)"
+summary = "The program tried to run an instruction reserved for the system: usually a branch into data or into storage that was overwritten."
+
+[messages.CEE3203S]
+title = "Execute exception (0C3)"
+summary = "The target of an EXECUTE instruction was itself an EXECUTE instruction: usually a branch into overwritten storage."
+
+[messages.CEE3208S]
+title = "Fixed-point overflow exception (0C8)"
+summary = "The result of a binary arithmetic operation was too large for its field."
+
+[messages.CEE3210S]
+title = "Decimal overflow exception (0CA)"
+summary = "The result of a packed decimal operation was too large for its field."
+
+[messages.CEE3212S]
+title = "Exponent overflow exception (0CC)"
+summary = "The result of a floating-point operation was too large to be represented."
+
+[messages.CEE3213S]
+title = "Exponent underflow exception (0CD)"
+summary = "The result of a floating-point operation was too small to be represented."
+
+[messages.CEE3214S]
+title = "Significance exception (0CE)"
+summary = "A floating-point addition or subtraction gave a result whose fraction is zero."
+
+[messages.CEE3215S]
+title = "Floating-point divide exception (0CF)"
+summary = "A floating-point division by zero."
+action = "Check the divisor of the failing statement before the division."
+
+[messages.CEE3501S]
+title = "Module not found"
+summary = "Language Environment could not load the module named, for example a subprogram called dynamically. It is not in STEPLIB, JOBLIB or the link list."
+action = "Check the name of the called program and the load libraries of the step."
+
+[messages.CEE0802C]
+title = "Heap storage damaged"
+summary = "Language Environment found that the control information of its heap storage was overwritten: the program wrote past the end of a storage area or used storage it had freed."
+
+[messages.CEE0813S]
+title = "Not enough storage"
+summary = "A request for storage could not be satisfied: the region is too small, or the program keeps getting storage without freeing it."
+action = "Increase REGION, or look for a storage leak."
+
 # --- Security -----------------------------------------------------------
 
 [messages.ICH70001I]
@@ -324,6 +1033,361 @@ summary = "The user ID under which the job runs."
 [messages.IEFA111I]
 title = "Job settings"
 summary = "Job-related system settings in effect for this job."
+
+[messages.ICH408I]
+severity = "error"
+title = "Access denied"
+summary = "The security product (RACF) refused access to a resource: the message gives the user, the resource (data set, program, facility…), the access requested and the access the user has."
+action = "Ask the security team for the access level given in the message, or use a resource the job's user ID is allowed to."
+
+[messages.ICH409I]
+severity = "error"
+title = "Security check error"
+summary = "A security request failed with the abend and reason codes given, for example a check made with incorrect parameters or on a profile that does not exist."
+
+[messages.ICH70002I]
+severity = "warning"
+title = "Password expires soon"
+summary = "The password of the user ID expires in the number of days given."
+
+[messages.ICH420I]
+severity = "warning"
+title = "Uncontrolled program"
+summary = "A program loaded from a library not under program control made the environment uncontrolled, so access to resources protected by program control may be refused."
+
+# --- TSO/E and REXX in batch --------------------------------------------
+
+[messages.IKJ56228I]
+title = "Data set not in catalog"
+summary = "The data set named is not in the catalog, or the catalog could not be accessed."
+action = "Check the data set name; in TSO, a name without quotes gets the user prefix added."
+
+[messages.IKJ56225I]
+title = "Data set in use"
+summary = "The data set is already allocated to another job or user, so it could not be allocated."
+
+[messages.IKJ56247I]
+title = "File not freed"
+summary = "FREE did not free the file: it is not allocated."
+
+[messages.IKJ56500I]
+title = "Command not found"
+summary = "The TSO command or REXX exec named was not found in the command libraries (SYSPROC, SYSEXEC) or the system."
+action = "Check the name and the SYSPROC and SYSEXEC DD statements of the step."
+
+[messages.IKJ56701I]
+title = "Missing operand"
+summary = "A required operand of the TSO command is missing; in batch the command fails because there is no one to prompt."
+
+[messages.IKJ56702I]
+title = "Invalid operand"
+summary = "An operand of the TSO command is not valid."
+
+[messages.IKJ56709I]
+title = "Invalid data set name"
+summary = "The data set name given to the TSO command is not valid."
+
+[messages.IKJ56712I]
+title = "Invalid keyword"
+summary = "A keyword of the TSO command is not valid or misspelled."
+
+[messages.IRX0004I]
+title = "REXX: program interrupted"
+summary = "The REXX program was interrupted, for example by an attention or a halt request."
+
+[messages.IRX0005I]
+title = "REXX: storage exhausted"
+summary = "The REXX program ran out of storage."
+
+[messages.IRX0006I]
+title = "REXX: unmatched comment or quote"
+summary = "A comment (/*) or a quoted string is not closed."
+
+[messages.IRX0007I]
+title = "REXX: WHEN or OTHERWISE expected"
+summary = "A SELECT is not followed by a WHEN clause."
+
+[messages.IRX0008I]
+title = "REXX: unexpected THEN or ELSE"
+summary = "A THEN or ELSE does not belong to an IF or WHEN."
+
+[messages.IRX0009I]
+title = "REXX: unexpected WHEN or OTHERWISE"
+summary = "A WHEN or OTHERWISE is outside a SELECT."
+
+[messages.IRX0010I]
+title = "REXX: unexpected or unmatched END"
+summary = "An END has no DO or SELECT to close."
+
+[messages.IRX0013I]
+title = "REXX: invalid character"
+summary = "The program has a character that is not allowed outside a string or comment."
+
+[messages.IRX0014I]
+title = "REXX: incomplete DO, SELECT or IF"
+summary = "The program ended inside a DO or SELECT without its END, or after an IF or THEN without its instruction."
+
+[messages.IRX0015I]
+title = "REXX: invalid hexadecimal or binary string"
+summary = "A hexadecimal ('…'X) or binary ('…'B) string is not valid."
+
+[messages.IRX0016I]
+title = "REXX: label not found"
+summary = "A SIGNAL or CALL names a label that is not in the program."
+
+[messages.IRX0017I]
+title = "REXX: unexpected PROCEDURE"
+summary = "A PROCEDURE instruction is not the first instruction after a label called as an internal routine."
+
+[messages.IRX0018I]
+title = "REXX: THEN expected"
+summary = "An IF or WHEN clause is not followed by THEN."
+
+[messages.IRX0019I]
+title = "REXX: string or symbol expected"
+summary = "A keyword expects a string or a symbol after it, and none was found."
+
+[messages.IRX0020I]
+title = "REXX: symbol expected"
+summary = "A keyword expects a symbol after it, and none was found."
+
+[messages.IRX0021I]
+title = "REXX: invalid data at end of clause"
+summary = "A clause has extra data after its end, for example after a keyword that takes no operands."
+
+[messages.IRX0024I]
+title = "REXX: invalid TRACE request"
+summary = "The TRACE option is not valid."
+
+[messages.IRX0026I]
+title = "REXX: invalid whole number"
+summary = "A value that must be a whole number is not, or is too large."
+
+[messages.IRX0027I]
+title = "REXX: invalid DO syntax"
+summary = "A DO instruction is not written correctly."
+
+[messages.IRX0028I]
+title = "REXX: invalid LEAVE or ITERATE"
+summary = "A LEAVE or ITERATE is not inside a repetitive DO loop, or names a loop that is not active."
+
+[messages.IRX0030I]
+title = "REXX: name or string too long"
+summary = "A symbol or a literal string is longer than allowed."
+
+[messages.IRX0031I]
+title = "REXX: name starts with a number or a period"
+summary = "A value is assigned to a symbol that starts with a digit or a period, which cannot be a variable."
+
+[messages.IRX0033I]
+title = "REXX: invalid expression result"
+summary = "The result of an expression is not valid in its context, such as a NUMERIC DIGITS value."
+
+[messages.IRX0034I]
+title = "REXX: logical value not 0 or 1"
+summary = "An expression used as a condition (IF, WHEN, WHILE, UNTIL, logical operator) gave a value other than 0 or 1."
+
+[messages.IRX0035I]
+title = "REXX: invalid expression"
+summary = "An expression is not written correctly, such as an operator with a missing term."
+
+[messages.IRX0036I]
+title = "REXX: unmatched parenthesis"
+summary = "An opening parenthesis in an expression has no closing one."
+
+[messages.IRX0037I]
+title = "REXX: unexpected comma or parenthesis"
+summary = "A comma or closing parenthesis is in a place where it is not allowed."
+
+[messages.IRX0038I]
+title = "REXX: invalid template or pattern"
+summary = "A PARSE template or pattern is not valid."
+
+[messages.IRX0039I]
+title = "REXX: evaluation stack overflow"
+summary = "An expression is too complex to be evaluated."
+
+[messages.IRX0040I]
+title = "REXX: incorrect call to routine"
+summary = "A built-in or external function was called with wrong arguments: wrong number, or a value it does not accept."
+action = "The message gives the line; check the arguments of the function called there."
+
+[messages.IRX0041I]
+title = "REXX: bad arithmetic conversion"
+summary = "A term of an arithmetic operation is not a valid number, often an uninitialized variable or a value with spaces or letters."
+
+[messages.IRX0042I]
+title = "REXX: arithmetic overflow or underflow"
+summary = "The result of an arithmetic operation is too large or too small, or a division by zero."
+
+[messages.IRX0043I]
+title = "REXX: routine not found"
+summary = "A function or subroutine called is not a built-in function, not a label in the program and not found as an external exec or module."
+action = "Check the name, and that the library of the external routine is in SYSEXEC or SYSPROC."
+
+[messages.IRX0044I]
+title = "REXX: function did not return data"
+summary = "A routine called as a function ended without returning a value (RETURN or EXIT without an expression)."
+
+[messages.IRX0045I]
+title = "REXX: no data on function RETURN"
+summary = "A routine called as a function ended with RETURN but no value."
+
+[messages.IRX0046I]
+title = "REXX: invalid variable reference"
+summary = "A variable reference in parentheses (in DROP, PROCEDURE EXPOSE…) is not valid."
+
+[messages.IRX0048I]
+title = "REXX: failure in system service"
+summary = "A system service used by the REXX program failed, for example a stream that could not be opened."
+
+[messages.IRX0049I]
+title = "REXX: interpretation error"
+summary = "The REXX interpreter found an internal error."
+
+# --- DFSORT -------------------------------------------------------------
+# DFSORT ends its error messages in A: they are marked as errors here.
+
+[messages.ICE000I]
+title = "DFSORT control statements"
+summary = "Start of the DFSORT listing: the control statements it read follow."
+
+[messages.ICE201I]
+title = "DFSORT features"
+summary = "Information on the DFSORT features and record type of this run."
+
+[messages.ICE751I]
+title = "DFSORT maintenance level"
+summary = "Maintenance level of the DFSORT modules used, for IBM support."
+
+[messages.ICE143I]
+title = "Technique selected"
+summary = "The sort, merge or copy technique DFSORT chose (BLOCKSET, PEERAGE, CONVENTIONAL)."
+
+[messages.ICE250I]
+title = "DFSORT web site"
+summary = "Pointer to the DFSORT documentation on the web."
+
+[messages.ICE193I]
+title = "Invocation environment"
+summary = "How DFSORT was called: from JCL or from a program."
+
+[messages.ICE088I]
+title = "Input attributes"
+summary = "Job, step and the record format, record length and block size of the input."
+
+[messages.ICE093I]
+title = "Main storage"
+summary = "Main storage DFSORT used for the run."
+
+[messages.ICE084I]
+title = "Access method"
+summary = "Access method DFSORT used for a data set (EXCP, BSAM, VSAM)."
+
+[messages.ICE052I]
+title = "End of DFSORT"
+summary = "DFSORT ended, with its return code (0 normally, 4 for warnings, 16 for errors)."
+
+[messages.ICE054I]
+title = "Record counts"
+summary = "Number of records read and written."
+
+[messages.ICE055I]
+title = "Inserted and deleted records"
+summary = "Number of records inserted and deleted by exits or by INCLUDE and OMIT."
+
+[messages.ICE005A]
+severity = "error"
+title = "Statement definer error"
+summary = "A control statement does not start with a valid name (SORT, MERGE, INCLUDE…), or its name is in column 1."
+action = "Leave column 1 blank, and check the spelling of the statement name."
+
+[messages.ICE007A]
+severity = "error"
+title = "Syntax error"
+summary = "A DFSORT control statement has a syntax error; the listing marks its position with a $."
+
+[messages.ICE010A]
+severity = "error"
+title = "No SORT or MERGE statement"
+summary = "DFSORT was not given a SORT, MERGE or OPTION COPY statement."
+
+[messages.ICE018A]
+severity = "error"
+title = "Invalid or missing FIELDS"
+summary = "The FIELDS operand of a SORT, MERGE or SUM statement is missing or not valid."
+
+[messages.ICE027A]
+severity = "error"
+title = "Field beyond record length"
+summary = "A field in a control statement ends beyond the maximum record length of the input."
+action = "Check the positions and lengths of the fields against the LRECL; for variable records, count the 4-byte record descriptor."
+
+[messages.ICE043A]
+severity = "error"
+title = "Data set attributes"
+summary = "A data set used by DFSORT has attributes it cannot use, or that are missing (RECFM, LRECL, BLKSIZE)."
+
+[messages.ICE046A]
+severity = "error"
+title = "Sort capacity exceeded"
+summary = "The work space (SORTWKnn or dynamic allocation) is too small for the data to sort."
+action = "Add work data sets, give them more space, or give DFSORT the file size (FILSZ)."
+
+[messages.ICE056A]
+severity = "error"
+title = "Data set not defined"
+summary = "A DD statement DFSORT needs (SORTIN, SORTOUT, SORTINnn…) is missing."
+
+[messages.ICE068A]
+severity = "error"
+title = "Out of sequence"
+summary = "A record of a merge input is not in the order given by the MERGE fields."
+action = "Sort each input on the merge fields before the merge."
+
+[messages.ICE083A]
+severity = "error"
+title = "Work data sets not allocated"
+summary = "DFSORT could not allocate the work data sets it needed dynamically."
+
+[messages.ICE111A]
+severity = "error"
+title = "Reformatting field error"
+summary = "A field of INREC, OUTREC or OUTFIL is not valid, or ends beyond the record."
+
+[messages.ICE185A]
+severity = "error"
+title = "Out of space on output"
+summary = "DFSORT intercepted an out-of-space abend (B37, D37 or E37) for an output data set."
+action = "Give the output data set more space."
+
+[messages.ICE218A]
+severity = "error"
+title = "Variable record too short"
+summary = "A variable-length record is shorter than the control fields require."
+action = "Use VLSHRT if short records are expected, or check the field positions."
+
+[messages.ICE222A]
+severity = "error"
+title = "Record length mismatch"
+summary = "The length of the records built by DFSORT does not match the LRECL of the output data set."
+action = "Make the INREC, OUTREC or OUTFIL output length match the LRECL of the output, or remove LRECL from its DD statement."
+
+[messages.ICE601I]
+title = "ICETOOL run started"
+summary = "Start of an ICETOOL run."
+
+[messages.ICE602I]
+title = "ICETOOL operation return code"
+summary = "Return code of one ICETOOL operation."
+
+[messages.ICE628I]
+title = "ICETOOL record count"
+summary = "Number of records counted by an ICETOOL operation."
+
+[messages.ICE630I]
+title = "ICETOOL mode"
+summary = "Mode of ICETOOL processing (STOP, CONTINUE or SCAN) after the operations so far."
 
 # --- Db2 ----------------------------------------------------------------
 
@@ -348,6 +1412,40 @@ summary = "Db2 could not get a resource it needed (a table space, an index, a lo
 title = "Db2 utility complete"
 summary = "The Db2 utility ended, with its highest return code."
 
+[messages.DSNT415I]
+title = "SQLERRP"
+summary = "Name of the Db2 module that reported the SQL error or warning above."
+
+[messages.DSNT416I]
+title = "SQLERRD"
+summary = "Diagnostic fields (SQLERRD) of the SQL error or warning above, for IBM support."
+
+[messages.DSNT501I]
+title = "Db2 resource unavailable"
+summary = "Db2 could not get a resource it needed; the message gives the correlation ID, the reason code, the resource type and its name."
+
+[messages.DSNT375I]
+title = "Db2 deadlock"
+summary = "A Db2 thread was in a deadlock with another one; the message names both. One of them gets SQLCODE -911 or -913."
+action = "Rerun the job; if it happens often, look at the order in which the programs access the tables."
+
+[messages.DSNT376I]
+title = "Db2 timeout"
+summary = "A Db2 thread waited too long for a lock held by another thread, named in the message. It gets SQLCODE -911 or -913."
+action = "Find what the holder was doing at that time; rerun the job when it is done."
+
+[messages.DSNU000I]
+title = "Db2 utility ID"
+summary = "Utility identifier of the Db2 utility that starts."
+
+[messages.DSNU050I]
+title = "Db2 utility statement"
+summary = "The Db2 utility control statement being processed."
+
+[messages.DSNU1044I]
+title = "Utility input"
+summary = "How the Db2 utility reads its SYSIN (EBCDIC or Unicode)."
+
 # --- IMS ----------------------------------------------------------------
 
 [messages.DFS554A]
@@ -359,6 +1457,117 @@ severity = "error"
 [messages.DFS555I]
 title = "IMS transaction abended"
 summary = "A transaction ended abnormally; the message gives the transaction, the abend code and the input message that was being processed."
+
+[messages.DFS0730I]
+title = "IMS database open or close error"
+summary = "IMS could not open or close a database data set; the codes in the message say why."
+
+# --- z/OS UNIX and C runtime --------------------------------------------
+# EDC5nnnI messages are the texts of the C errno values (EDC5129I is ENOENT).
+
+[messages.BPXM023I]
+title = "Message from a UNIX process"
+summary = "A message written to the console by a z/OS UNIX process; the user ID that issued it is in parentheses."
+
+[messages.BPXP018I]
+title = "UNIX thread ended"
+summary = "A thread of a z/OS UNIX process ended, with its completion code; the job or task is usually ending."
+
+[messages.EDC5111I]
+title = "Permission denied"
+summary = "C runtime error EACCES: the program does not have the access to the file or directory it asked for."
+
+[messages.EDC5113I]
+title = "Bad file descriptor"
+summary = "C runtime error EBADF: an operation used a file descriptor that is not open."
+
+[messages.EDC5117I]
+title = "File exists"
+summary = "C runtime error EEXIST: the file or directory to create already exists."
+
+[messages.EDC5121I]
+title = "Invalid argument"
+summary = "C runtime error EINVAL: a function was called with a value it does not accept."
+
+[messages.EDC5122I]
+title = "Input/output error"
+summary = "C runtime error EIO: an input/output error on the file or device."
+
+[messages.EDC5123I]
+title = "Is a directory"
+summary = "C runtime error EISDIR: the program tried to use a directory as a file."
+
+[messages.EDC5124I]
+title = "Too many open files"
+summary = "C runtime error EMFILE: the process has reached its limit of open files."
+
+[messages.EDC5129I]
+title = "No such file or directory"
+summary = "C runtime error ENOENT: the file or a directory in its path does not exist."
+action = "Check the path, its case, and the current directory of the process."
+
+[messages.EDC5132I]
+title = "Not enough memory"
+summary = "C runtime error ENOMEM: a storage request could not be satisfied."
+
+[messages.EDC5133I]
+title = "No space left on device"
+summary = "C runtime error ENOSPC: the file system or data set is full."
+
+[messages.EDC5135I]
+title = "Not a directory"
+summary = "C runtime error ENOTDIR: a part of the path is not a directory."
+
+[messages.EDC5139I]
+title = "Operation not permitted"
+summary = "C runtime error EPERM: the user is not allowed to do this operation."
+
+# --- DFSMSdss and DFSMShsm ----------------------------------------------
+
+[messages.ADR101I]
+title = "Task assigned"
+summary = "DFSMSdss assigned a task number to the command."
+
+[messages.ADR109I]
+title = "Control statements scanned"
+summary = "DFSMSdss finished scanning its control statements."
+
+[messages.ADR016I]
+title = "RACF logging option"
+summary = "The RACF logging option in effect for the DFSMSdss task."
+
+[messages.ADR006I]
+title = "Task started or ended"
+summary = "A DFSMSdss task started or ended, with the time."
+
+[messages.ADR801I]
+title = "Data set filtering complete"
+summary = "DFSMSdss finished choosing the data sets to process; the counts of selected and rejected data sets follow."
+
+[messages.ADR454I]
+title = "Data sets processed"
+summary = "List of the data sets DFSMSdss processed successfully."
+
+[messages.ADR455W]
+title = "Data sets not processed"
+summary = "List of the data sets DFSMSdss did not process; earlier messages say why for each."
+
+[messages.ADR412E]
+title = "Serialization failed"
+summary = "DFSMSdss could not get exclusive or shared use of a data set, because another job or user has it."
+action = "Rerun when the data set is free, or check the TOLERATE and SHARE options."
+
+[messages.ADR013I]
+title = "Task completed"
+summary = "A DFSMSdss task ended, with its return code."
+
+[messages.ADR014I]
+title = "All tasks completed"
+summary = "All DFSMSdss tasks ended; the highest return code is given. It becomes the step return code."
+
+[messages.ARC1001I]
+title = "DFSMShsm request failed"
+summary = "A DFSMShsm request (recall, migrate, backup…) failed with the return and reason codes given; the next message gives details."
 
 # --- System abends ------------------------------------------------------
 
@@ -373,6 +1582,8 @@ summary = "A data set could not be opened. Message IEC141I gives the DD and the 
 [abends.S013.reasons]
 "18" = "member not found in the partitioned data set"
 "20" = "block size is not a multiple of the record length"
+"1C" = "I/O error while searching the directory of the partitioned data set"
+"60" = "block size not equal to the record length for unblocked fixed records"
 
 [abends.S0C1]
 title = "Operation exception"
@@ -398,6 +1609,22 @@ summary = "A binary division by zero, or a quotient too large for its field."
 [abends.S0CB]
 title = "Decimal divide exception"
 summary = "A packed decimal division by zero, or a quotient too large for its field."
+
+[abends.S113]
+title = "OPEN error, I/O on labels"
+summary = "OPEN failed, usually because of an I/O error while reading the data set label or tape label. Message IEC142I gives the DD and the data set."
+
+[abends.S937]
+title = "End-of-volume security error"
+summary = "A security or password check failed while moving to the next volume of a data set. Message IEC033I gives the DD."
+
+[abends.SA13]
+title = "OPEN error, tape file not found"
+summary = "The tape file was not found at the position given by the label parameter. Message IEC151I gives the DD and the data set."
+
+[abends.SB13]
+title = "OPEN error on a printer"
+summary = "An error while setting up a printer at OPEN (forms control or character set). Message IEC152I gives the DD."
 
 [abends.S122]
 title = "Cancelled by the operator, with dump"
@@ -425,36 +1652,252 @@ summary = "The program to load is not in STEPLIB, JOBLIB or the link list. Messa
 
 [abends.S806.reasons]
 "4" = "module not found in the searched libraries"
+"8" = "I/O error while searching the library directory"
 
 [abends.S80A]
 title = "Not enough virtual storage"
 summary = "A storage request could not be satisfied above or below the line."
 action = "Increase REGION, or look for a storage leak in the program."
 
+[abends.S80A.reasons]
+"10" = "not enough virtual storage in the private area of the region"
+
 [abends.S878]
 title = "Not enough virtual storage"
 summary = "A storage request could not be satisfied in the region."
 action = "Increase REGION, or look for a storage leak in the program."
+
+[abends.S878.reasons]
+"10" = "not enough virtual storage in the private area of the region"
 
 [abends.S913]
 title = "Not authorized"
 summary = "The security product denied access to a resource, usually a data set."
 action = "The ICH408I message gives the resource and the access requested."
 
+[abends.S913.reasons]
+"38" = "the user is not authorized to open the data set (see ICH408I)"
+
 [abends.SB37]
 title = "Out of space"
 summary = "A data set ran out of space and could not be extended on its volume."
+
+[abends.SB37.reasons]
+"4" = "no more space could be obtained on the volume for a secondary extent"
 
 [abends.SD37]
 title = "Out of space, no secondary"
 summary = "A data set used its primary space and has no secondary allocation."
 
+[abends.SD37.reasons]
+"4" = "primary space is full and no secondary space was requested"
+
 [abends.SE37]
 title = "Out of space, extents exhausted"
 summary = "A data set used all its extents or all the space on its volumes."
+
+[abends.SE37.reasons]
+"4" = "no more volumes or extents are available for the data set"
+
+[abends.S002]
+title = "Invalid record"
+summary = "A record or block is larger than the data set allows, or its length fields are not valid. Message IEC036I gives the DD and the data set."
+action = "Compare the record length written by the program with the LRECL and BLKSIZE of the data set."
+
+[abends.S047]
+title = "Unauthorized program"
+summary = "A program not running authorized (APF) issued a request reserved for authorized programs."
+
+[abends.S04E]
+title = "Db2 internal error"
+summary = "Db2 ended the unit of work because of an internal error; the reason code says which Db2 component found it."
+
+[abends.S04F]
+title = "Db2 stopped"
+summary = "Db2 ended abnormally to protect data integrity; work connected to it ends too."
+
+[abends.S0C2]
+title = "Privileged operation exception"
+summary = "The program tried to run an instruction reserved for the system: usually a branch into data or into overwritten storage."
+
+[abends.S0C3]
+title = "Execute exception"
+summary = "The target of an EXECUTE instruction was itself an EXECUTE instruction: usually a branch into overwritten storage."
+
+[abends.S0C5]
+title = "Addressing exception"
+summary = "The program referred to an address that does not exist: usually an uninitialized or overwritten pointer."
+
+[abends.S0C6]
+title = "Specification exception"
+summary = "An instruction had an invalid operand, such as a misaligned address: often a branch into data after storage was overwritten."
+
+[abends.S0C8]
+title = "Fixed-point overflow exception"
+summary = "The result of a binary arithmetic operation was too large for its field."
+
+[abends.S0CA]
+title = "Decimal overflow exception"
+summary = "The result of a packed decimal operation was too large for its field."
+
+[abends.S0CC]
+title = "Exponent overflow exception"
+summary = "The result of a floating-point operation was too large to be represented."
+
+[abends.S0CD]
+title = "Exponent underflow exception"
+summary = "The result of a floating-point operation was too small to be represented."
+
+[abends.S0CF]
+title = "Floating-point divide exception"
+summary = "A floating-point division by zero."
+
+[abends.S106]
+title = "Program fetch error"
+summary = "The module to run was found, but the system could not load it: an I/O error in the library, a damaged module, or not enough storage."
+
+[abends.S137]
+title = "Tape end-of-volume error"
+summary = "An I/O or label error on a tape at end of volume. Message IEC022I gives the DD and the data set."
+
+[abends.S213]
+title = "OPEN error, data set not on volume"
+summary = "The data set was not found on the volume named by the catalog or the DD statement. Message IEC143I gives the DD and the data set."
+
+[abends.S214]
+title = "CLOSE error on tape"
+summary = "An I/O error or a positioning problem while closing a tape data set."
+
+[abends.S237]
+title = "End-of-volume block count error"
+summary = "The block count or the label checked at end of volume is wrong. Message IEC023I gives the DD and the data set."
+
+[abends.S2F3]
+title = "System failure"
+summary = "The system failed (or was restarted) while the job was running; JES2 put the job back on the queue or ended it."
+
+[abends.S30A]
+title = "FREEMAIN error"
+summary = "A request to free virtual storage was not valid, for example storage that was not obtained or already freed."
+
+[abends.S313]
+title = "OPEN error, I/O on the VTOC"
+summary = "An I/O error while reading the data set label on the volume. Message IEC144I gives the DD and the data set."
+
+[abends.S378]
+title = "Storage release error"
+summary = "A request to release storage was not valid, for example storage that was not obtained or already released."
+
+[abends.S413]
+title = "OPEN error, volume or device"
+summary = "OPEN could not find or mount the volume of the data set, for example no volume serial for an input data set. Message IEC145I gives the DD and the data set."
+
+[abends.S513]
+title = "OPEN error, tape in use"
+summary = "A tape data set could not be opened because its volume is used by another data set of the job. Message IEC146I gives the DD."
+
+[abends.S613]
+title = "OPEN error, tape label"
+summary = "An error while reading or positioning the tape labels. Message IEC147I gives the DD and the data set."
+
+[abends.S622]
+title = "TSO session cancelled"
+summary = "The TSO session was cancelled, for example when the terminal connection was lost."
+
+[abends.S637]
+title = "End-of-volume or concatenation error"
+summary = "An error at end of volume or when moving to the next data set of a concatenation, for example concatenated data sets with different attributes. Message IEC026I gives the DD."
+
+[abends.S706]
+title = "Module not executable"
+summary = "The module to run is marked not executable, usually because its link-edit ended with errors."
+action = "Fix the link-edit errors and link the module again."
+
+[abends.S713]
+title = "Expiration date not passed"
+summary = "The program tried to overwrite a data set whose expiration date has not passed. Message IEC148I gives the DD."
+
+[abends.S737]
+title = "End-of-volume error"
+summary = "An I/O error or a missing volume or member at end of volume, often a data set of a concatenation that cannot be found. Message IEC027I gives the DD."
+
+[abends.S804]
+title = "Not enough virtual storage"
+summary = "A request for virtual storage could not be satisfied in the region."
+action = "Increase REGION, or look for a storage leak in the program."
+
+[abends.S813]
+title = "Tape label name mismatch"
+summary = "The data set name in the tape label is not the one on the DD statement. Message IEC149I gives the DD."
+
+[abends.S822]
+title = "Region not available"
+summary = "The region requested for the step (REGION=) could not be obtained when the step started."
+action = "Ask for a smaller REGION, or run the job when more storage is available."
+
+[abends.S837]
+title = "No more volumes"
+summary = "A data set needs another volume and cannot get one. Message IEC028I gives the DD."
+
+[abends.S906]
+title = "Module use count error"
+summary = "The use count of a loaded module exceeded its limit, usually because a program keeps loading a module without deleting it."
+
+[abends.SA03]
+title = "Task ended with active subtasks"
+summary = "A task tried to end while subtasks it had attached were still running."
+
+[abends.SB14]
+title = "CLOSE error on a partitioned data set"
+summary = "The member could not be added to the directory: the directory is full, or a member with the same name exists. Message IEC217I gives the DD."
+action = "Compress the library or reallocate it with more directory blocks."
+
+[abends.SEC6]
+title = "z/OS UNIX error"
+summary = "z/OS UNIX System Services ended the task; the reason code says why, for example a signal or a request it cannot process."
 
 # --- User abends --------------------------------------------------------
 
 [abends.U4038]
 title = "Language Environment abend"
 summary = "Language Environment ended the program after an unhandled severe condition. The real cause is the CEE or IGZ message printed before it, in SYSOUT or CEEDUMP."
+
+[abends.U0016]
+title = "DFSORT error"
+summary = "DFSORT ended with an error and the installation asked it to abend: the ICE…A message in SYSOUT says why."
+
+[abends.U4083]
+title = "Language Environment save area chain error"
+summary = "Language Environment found that the save area chain was damaged while it handled a condition: usually storage overwritten by the program."
+
+[abends.U4087]
+title = "Language Environment recursive error"
+summary = "A new error occurred while Language Environment was handling an error, so it ended the program."
+
+[abends.U4093]
+title = "Language Environment initialization error"
+summary = "Language Environment could not start the program, for example because of invalid runtime options or not enough storage; the reason code says why."
+
+[abends.U4094]
+title = "Language Environment internal error"
+summary = "Language Environment found an internal error, often caused by storage overwritten by the program; the reason code says where."
+
+[abends.U0456]
+title = "IMS program stopped"
+summary = "The program could not be scheduled in IMS because its PSB is stopped or locked."
+
+[abends.U0474]
+title = "IMS transaction cancelled"
+summary = "The IMS program was ended by an operator command (/STOP REGION ABDUMP or similar) or by a time limit."
+
+[abends.U0476]
+title = "IMS invalid PCB"
+summary = "A DL/I call passed a PCB address that is not in the program's PSB, often a wrong parameter list."
+
+[abends.U0778]
+title = "IMS rollback"
+summary = "The program issued a DL/I ROLL call: IMS backed out its updates and ended it."
+
+[abends.U3303]
+title = "IMS database unavailable"
+summary = "A database the program needs is not available, and the program did not ask to receive status codes for it (INIT STATUS GROUPA)."

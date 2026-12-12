@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**A larger message catalog**
+
+- About 250 new messages and 45 new abend codes, error messages first: JCL errors of the converter (`IEFC605I`, `IEFC612I`, `IEFC630I`…), allocation failures (`IEF253I`, `IEF257I`, `IGD17272I`…), every OPEN, CLOSE and end-of-volume abend message (`IEC143I` to `IEC152I`, `IEC020I`, `IEC217I`, `IEC022I` to `IEC033I`), RACF violations (`ICH408I`), DFSORT errors (`ICE007A`, `ICE046A`…), REXX errors (`IRX0040I`, `IRX0043I`…), binder, IEBCOPY, IDCAMS, Language Environment, Db2 deadlocks and timeouts, C runtime errors (`EDC5129I`) and DFSMSdss.
+- Messages that are errors although their suffix is `I` or `A` (`ICH408I`, `IEF253I`, DFSORT `ICE…A`) are now reported as errors, and linked to the step they made fail.
+- More reason codes: `S013-1C`, `S013-60`, `S806-08`, `S878-10`, `S80A-10`, `S913-38`, `SB37-04`, `SD37-04`, `SE37-04`.
+- Hovers on `IEW`, `IEB`, `IOS`, `ADR` and `ARC` messages link to their page in the z/OS documentation.
+
 ## 0.2.1
 
 - An icon, and screenshots on this page.
