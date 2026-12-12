@@ -68,10 +68,27 @@ pub struct Catalog {
     abends: HashMap<String, AbendEntry>,
 }
 
+/// Compiler messages (`catalog-cobol.toml`), kept in their own file.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CompilerCatalog {
+    messages: HashMap<String, MessageEntry>,
+}
+
 impl Catalog {
-    /// Entry of a message ID (`IEC141I`, `$HASP395`).
+    /// Entry of a message ID (`IEC141I`, `$HASP395`). A compiler message
+    /// whose severity the installation changed (`IGYPS2121-E` instead of
+    /// `IGYPS2121-S`) finds the entry of the same number.
     pub fn message(&self, id: &str) -> Option<&MessageEntry> {
-        self.messages.get(id)
+        self.messages.get(id).or_else(|| {
+            if !crate::cobol::is_compiler_message_id(id) {
+                return None;
+            }
+            let base = crate::cobol::base_id(id);
+            ["I", "W", "E", "S", "U"]
+                .iter()
+                .find_map(|s| self.messages.get(&format!("{base}-{s}")))
+        })
     }
 
     /// Entry of an abend code (`S0C7`, `U4038`).
@@ -94,7 +111,12 @@ pub fn catalog() -> &'static Catalog {
     CATALOG.get_or_init(|| {
         // A broken catalog fails the `catalog_loads` test, never at run time
         // in a released binary.
-        toml::from_str(include_str!("../catalog.toml")).expect("catalog.toml is valid")
+        let mut catalog: Catalog =
+            toml::from_str(include_str!("../catalog.toml")).expect("catalog.toml is valid");
+        let compiler: CompilerCatalog = toml::from_str(include_str!("../catalog-cobol.toml"))
+            .expect("catalog-cobol.toml is valid");
+        catalog.messages.extend(compiler.messages);
+        catalog
     })
 }
 
@@ -174,6 +196,13 @@ mod tests {
         assert!(c.message("$HASP395").is_some());
         assert_eq!(c.abend("S0C7").unwrap().title, "Data exception");
         assert!(c.message("NOPE001I").is_none());
+        assert_eq!(
+            c.message("IGYPS2121-S").unwrap().title,
+            "Data name not defined"
+        );
+        // Severity changed by the installation (MSGEXIT): same entry.
+        assert_eq!(c.message("IGYPS2121-E"), c.message("IGYPS2121-S"));
+        assert!(c.message("IGYPS9999-S").is_none());
     }
 
     #[test]
@@ -191,7 +220,10 @@ mod tests {
         let c = catalog();
         for (id, e) in &c.messages {
             assert!(!e.title.is_empty() && !e.summary.is_empty(), "{id}");
-            assert!(crate::msgid::is_message_id(id), "not a message ID: {id}");
+            assert!(
+                crate::msgid::is_message_id(id) || crate::cobol::is_compiler_message_id(id),
+                "not a message ID: {id}"
+            );
         }
         for (code, e) in &c.abends {
             assert!(!e.title.is_empty() && !e.summary.is_empty(), "{code}");

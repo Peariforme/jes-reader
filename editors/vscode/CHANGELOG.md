@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Enterprise COBOL compiler listings: the `IGY` messages of a compile step's `SYSPRINT` are reported with their severity and source line, once even when the listing prints them twice (embedded and in the summary), with an error per program whose compilation failed. Ctrl+click goes from a message to its source line; hovers explain the common messages and what each severity means; the Outline lists the programs and their messages.
+
 ## 0.2.1
 
 - An icon, and screenshots on this page.

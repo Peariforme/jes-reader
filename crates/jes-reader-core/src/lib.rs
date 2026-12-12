@@ -15,6 +15,7 @@
 
 pub mod analysis;
 pub mod catalog;
+pub mod cobol;
 pub mod model;
 pub mod msgid;
 pub mod parse;
@@ -24,8 +25,8 @@ pub mod spool;
 
 pub use analysis::{Finding, FindingSeverity, Options, analyze};
 pub use model::{
-    Dd, DdKind, Job, JobEnd, Message, Severity, Statement, StatementOrigin, Step, StepStatus,
-    duration_text,
+    Compilation, CompilerMessage, Dd, DdKind, Job, JobEnd, Message, Severity, Statement,
+    StatementOrigin, Step, StepStatus, duration_text,
 };
 pub use parse::{parse_dd, parse_file};
 pub use rules::Rules;

@@ -151,13 +151,45 @@ fn render(path: &str, dd: &Dd) -> String {
                 .statement
                 .map(|n| format!(" [stmt {n}]"))
                 .unwrap_or_default();
+            let source = m
+                .compiler
+                .as_ref()
+                .map(|c| {
+                    let ids: Vec<String> = c.line_ids.iter().map(u32::to_string).collect();
+                    let place = if c.embedded { "embedded" } else { "summary" };
+                    format!(" [{place}, source {}]", ids.join(","))
+                })
+                .unwrap_or_default();
             writeln!(
                 s,
-                "  {lines} col.{}-{} {}{statement} {}",
+                "  {lines} col.{}-{} {}{statement}{source} {}",
                 m.id_columns.start + 1,
                 m.id_columns.end,
                 m.id,
                 m.text
+            )
+            .unwrap();
+        }
+    }
+
+    if !dd.compilations.is_empty() {
+        writeln!(s, "\ncompilations:").unwrap();
+        for c in &dd.compilations {
+            let (first, last) = match (c.source_lines.first(), c.source_lines.last()) {
+                (Some(a), Some(b)) => (
+                    format!("{} (L{})", a.0, a.1 + 1),
+                    format!("{} (L{})", b.0, b.1 + 1),
+                ),
+                _ => ("-".into(), "-".into()),
+            };
+            writeln!(
+                s,
+                "  L{}-{} program {}: highest severity {}, end L{}, source lines {first} to {last}",
+                c.lines.start + 1,
+                c.lines.end,
+                opt(&c.program),
+                c.highest_severity.map_or("?".into(), |v| v.to_string()),
+                c.end_line.map_or("?".into(), |l| (l + 1).to_string()),
             )
             .unwrap();
         }

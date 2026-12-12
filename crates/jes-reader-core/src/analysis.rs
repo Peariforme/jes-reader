@@ -121,6 +121,9 @@ pub fn analyze(dd: &Dd, options: &Options) -> Vec<Finding> {
     }
 
     for m in &dd.messages {
+        if repeated_in_listing(m, dd) {
+            continue;
+        }
         let rule = rules.message(&m.id, &m.text);
         let severity = match rule.and_then(|r| r.severity) {
             Some(RuleSeverity::Error) => Some(FindingSeverity::Error),
@@ -142,10 +145,11 @@ pub fn analyze(dd: &Dd, options: &Options) -> Vec<Finding> {
             message,
             line: m.lines.start,
             columns: Some(m.id_columns.clone()),
-            related: Vec::new(),
+            related: source_lines(m, dd),
         });
     }
 
+    compilation_findings(dd, &mut findings);
     relate_causes(&mut findings, &step_findings);
     findings.sort_by_key(|f| (f.severity, f.line));
     findings
@@ -188,6 +192,101 @@ fn relate_causes(findings: &mut [Finding], step_findings: &[(usize, Range<usize>
     }
 }
 
+/// True for an entry of the message summary of a compiler listing that
+/// the source listing already shows, embedded under each of its lines: it
+/// would report the same error twice.
+fn repeated_in_listing(m: &Message, dd: &Dd) -> bool {
+    let Some(compiler) = m.compiler.as_ref().filter(|c| !c.embedded) else {
+        return false;
+    };
+    let Some(compilation) = dd.compilation_at(m.lines.start) else {
+        return false;
+    };
+    !compiler.line_ids.is_empty()
+        && compiler.line_ids.iter().all(|line_id| {
+            dd.messages.iter().any(|other| {
+                other.id == m.id
+                    && compilation.lines.contains(&other.lines.start)
+                    && other
+                        .compiler
+                        .as_ref()
+                        .is_some_and(|c| c.embedded && c.line_ids == [*line_id])
+            })
+        })
+}
+
+/// The source lines a summary entry of a compiler listing is about (an
+/// embedded message is printed right under its line).
+fn source_lines(m: &Message, dd: &Dd) -> Vec<Related> {
+    let (Some(compiler), Some(compilation)) = (&m.compiler, dd.compilation_at(m.lines.start))
+    else {
+        return Vec::new();
+    };
+    if compiler.embedded {
+        return Vec::new();
+    }
+    compiler
+        .line_ids
+        .iter()
+        .filter_map(|&line_id| {
+            Some(Related {
+                line: compilation.source_line(line_id)?,
+                message: format!("Source line {line_id}"),
+            })
+        })
+        .collect()
+}
+
+/// One error per program whose compilation failed (highest severity 8 or
+/// more: no usable object code), linked to the messages that caused it.
+fn compilation_findings(dd: &Dd, findings: &mut Vec<Finding>) {
+    for c in &dd.compilations {
+        let (Some(line), Some(severity)) = (c.end_line, c.highest_severity) else {
+            continue;
+        };
+        if severity < 8 {
+            continue;
+        }
+        let related = findings
+            .iter()
+            .filter(|f| {
+                f.severity == FindingSeverity::Error
+                    && c.lines.contains(&f.line)
+                    && crate::cobol::is_compiler_message_id(&f.code)
+            })
+            .map(|f| Related {
+                line: f.line,
+                message: format!("Cause: {}", f.message),
+            })
+            .collect();
+        let program = c
+            .program
+            .as_deref()
+            .map_or_else(String::new, |p| format!(" of {p}"));
+        findings.push(Finding {
+            severity: FindingSeverity::Error,
+            code: "RC".to_owned(),
+            message: format!(
+                "Compilation{program} failed: highest severity {severity} ({})",
+                compiler_severity_name(severity)
+            ),
+            line,
+            columns: None,
+            related,
+        });
+    }
+}
+
+fn compiler_severity_name(return_code: u16) -> &'static str {
+    match return_code {
+        0..4 => "informational",
+        4..8 => "warnings",
+        8..12 => "errors",
+        12..16 => "severe errors",
+        _ => "unrecoverable error",
+    }
+}
+
 /// `S013 (OPEN error), reason 18: member not found in the partitioned data set`.
 fn describe_abend(code: &str, reason: Option<&str>) -> String {
     let entry = catalog().abend(code);
@@ -207,9 +306,17 @@ fn describe_abend(code: &str, reason: Option<&str>) -> String {
 /// Catalog title, then the meaning of a leading abend reason, then the IBM
 /// text: `OPEN failed (S013-18: member not found …): 013-18,IGG0191B,…`.
 fn describe_message(m: &Message) -> String {
+    let at = m
+        .compiler
+        .as_ref()
+        .map(|c| source_lines_text(&c.line_ids))
+        .unwrap_or_default();
     let Some(entry) = catalog().message(&m.id) else {
-        return m.text.clone();
+        return format!("{at}{}", m.text);
     };
+    if m.compiler.is_some() {
+        return format!("{at}{}: {}", entry.title, m.text);
+    }
     let reason = leading_abend(&m.text).and_then(|(code, reason)| {
         let meaning = catalog().abend(&code)?.reason(reason)?;
         Some(format!(" ({code}-{reason}: {meaning})"))
@@ -217,8 +324,33 @@ fn describe_message(m: &Message) -> String {
     format!("{}{}: {}", entry.title, reason.unwrap_or_default(), m.text)
 }
 
+/// `Line 25: `, `Lines 25, 31: `; empty for a message about the whole
+/// compilation.
+fn source_lines_text(line_ids: &[u32]) -> String {
+    match line_ids {
+        [] => String::new(),
+        [one] => format!("Line {one}: "),
+        many => {
+            let list: Vec<String> = many.iter().map(u32::to_string).collect();
+            format!("Lines {}: ", list.join(", "))
+        }
+    }
+}
+
 fn message_severity(m: &Message, dd: &Dd) -> Option<FindingSeverity> {
     let id = m.id.as_str();
+    // Compiler messages: the severity printed in the listing is the one that
+    // set the return code, whatever the catalog says.
+    if m.compiler.is_some() {
+        if crate::cobol::is_fips(id) {
+            return None;
+        }
+        return match id.as_bytes().last() {
+            Some(b'E' | b'S' | b'U') => Some(FindingSeverity::Error),
+            Some(b'W') => Some(FindingSeverity::Warning),
+            _ => None,
+        };
+    }
     // `IEF450I` (abend, JESMSGLG) duplicates the step table row; it only
     // counts when the installation does not print that table.
     if id == "IEF450I" {

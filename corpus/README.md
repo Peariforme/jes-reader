@@ -47,6 +47,7 @@ Files in this folder are never converted (line endings included, see `.gitattrib
 | `sysout/JOB01987` | Z Xplore JCL course: JCL2 | (Z Xplore course) | U4038 in step RUN, AFTER not run | User abend outside a procedure (`-RUN               U4038`), `IGZ0035S` with status 96 |
 | `sysout/JOB01995` | Z Xplore JCL course: JCL2, fixed | (Z Xplore course) | RC=0 | Same job as JOB01987 once fixed |
 | `sysout/JOB02007` | Z Xplore JCL course: JCL3 | (Z Xplore course) | RC=0 | 13 steps, two with the same name (`CORTLNDT`) |
+| `sysout/JOB09001` | **Synthetic**: compile errors | `jcl/compile-error.jcl` (similar errors) | COBOL listing, highest severity 12 | Built from the `JOB01995` listing with three errors added: embedded messages (`FLAG(I,I)`), summary with `Same message on line:` |
 
 On Z Xplore, S0C7 and S0C4 end as system abends; Language Environment does not turn them into U4038.
 
@@ -55,6 +56,7 @@ On Z Xplore, S0C7 and S0C4 end as system abends; Language Environment does not t
 | Case | JCL and expected outcome |
 | --- | --- |
 | IDCAMS RC=12 | `jcl/idcams-rc12.jcl`: unknown keyword, `$HASP395 … RC=0012` |
+| Compile errors | `jcl/compile-error.jcl`: `IGYPS2121-S` twice and `IGYPS2096-S`, COBOL step RC 12, to replace the synthetic `JOB09001` |
 | Long job | `jcl/long.jcl`: about ten steps, `IF/THEN/ELSE`, an in-stream procedure called twice, a SYSPRINT of several dozen pages, a DD written without ASA characters (IEBGENER) |
 
 Before the COBOL jobs (s0c7, s0c4, s322, igz-open), submit `jcl/setup-load.jcl` once: on Z Xplore the `IGYWCLG` procedure stores the load module in `<userid>.LOAD`, and the job fails with a JCL ERROR if that library does not exist.
