@@ -106,7 +106,8 @@ pub const ZOS_RELEASE: &str = "3.2";
 /// Db2 `DSN`, Fault Analyzer `IDI`) are documented elsewhere: they only get
 /// the search link.
 const ZOS_PREFIXES: &[&str] = &[
-    "$HASP", "IEF", "IEC", "IGD", "IEA", "CSV", "IDC", "ICH", "IRR", "CEE",
+    "$HASP", "IEF", "IEC", "IGD", "IEA", "CSV", "IDC", "ICH", "IRR", "CEE", "IEW", "IEB", "IOS",
+    "ADR", "ARC",
 ];
 
 /// Page of a message in the z/OS documentation
@@ -174,6 +175,39 @@ mod tests {
         assert!(c.message("$HASP395").is_some());
         assert_eq!(c.abend("S0C7").unwrap().title, "Data exception");
         assert!(c.message("NOPE001I").is_none());
+    }
+
+    /// Messages whose suffix says nothing of their severity.
+    #[test]
+    fn severity_overrides() {
+        let c = catalog();
+        let severity = |id: &str| c.message(id).unwrap().severity;
+        for id in [
+            "ICH408I", "IEF253I", "IEFC612I", "IEC143I", "ICE007A", "$HASP106",
+        ] {
+            assert_eq!(severity(id), Some(CatalogSeverity::Error), "{id}");
+        }
+        assert_eq!(severity("IEFC657I"), Some(CatalogSeverity::Warning));
+        assert_eq!(severity("IEF234E"), Some(CatalogSeverity::Info));
+        assert_eq!(severity("IEF373I"), None);
+    }
+
+    /// An IEC message naming an abend code (`OPEN failed (213)`) has a
+    /// catalog entry for that abend.
+    #[test]
+    fn iec_abends_exist() {
+        let c = catalog();
+        for (id, e) in &c.messages {
+            if let Some(code) = e
+                .title
+                .strip_suffix(')')
+                .and_then(|t| t.rsplit_once('('))
+                .map(|(_, code)| code)
+                .filter(|code| code.len() == 3 && id.starts_with("IEC"))
+            {
+                assert!(c.abend(&format!("S{code}")).is_some(), "{id}: S{code}");
+            }
+        }
     }
 
     #[test]
@@ -245,6 +279,10 @@ mod tests {
         assert_eq!(
             message_page_url("$HASP395").as_deref(),
             Some("https://www.ibm.com/docs/en/zos/3.2.0?topic=messages-hasp395")
+        );
+        assert_eq!(
+            message_page_url("IEW2456E").as_deref(),
+            Some("https://www.ibm.com/docs/en/zos/3.2.0?topic=messages-iew2456e")
         );
         assert_eq!(message_page_url("IGZ0035S"), None);
         assert_eq!(message_page_url("DSNT408I"), None);
