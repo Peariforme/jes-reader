@@ -38,6 +38,36 @@ pub fn target_at(dd: &Dd, line: usize, column: usize) -> Option<Target> {
         .map(Target::Step)
 }
 
+/// Line of the program source that a compiler message is about, in the
+/// same listing: from the message's line number or ID (`     71  IGYPS2121-S`,
+/// `==000071==> IGYPS2121-S`), or from a number of `Same message on line:`.
+pub fn source_line_at(dd: &Dd, line: usize, column: usize, text: &str) -> Option<usize> {
+    let message = dd
+        .messages
+        .iter()
+        .find(|m| m.compiler.is_some() && m.lines.contains(&line))?;
+    let line_ids = &message.compiler.as_ref()?.line_ids;
+    let line_id = if line == message.lines.start && column < message.id_columns.end {
+        *line_ids.first()?
+    } else {
+        let bytes = text.as_bytes();
+        if !bytes.get(column)?.is_ascii_digit() {
+            return None;
+        }
+        let start = bytes[..column]
+            .iter()
+            .rposition(|c| !c.is_ascii_digit())
+            .map_or(0, |i| i + 1);
+        let end = bytes[column..]
+            .iter()
+            .position(|c| !c.is_ascii_digit())
+            .map_or(bytes.len(), |i| column + i);
+        let number: u32 = text[start..end].parse().ok()?;
+        line_ids.contains(&number).then_some(number)?
+    };
+    dd.compilation_at(line)?.source_line(line_id)
+}
+
 /// JCL statement a target leads to, in the JESJCL `jcl` of the same job.
 pub fn resolve<'a>(target: Target, from: &Dd, jcl: &'a Dd) -> Option<&'a Statement> {
     match target {
@@ -161,6 +191,39 @@ mod tests {
         // On the step status line.
         assert_eq!(target_at(&dd, 2, 20), Some(Target::Step(0)));
         assert_eq!(target_at(&dd, 3, 1), None);
+    }
+
+    const LISTING: &str = "\
+1PP 5655-EC6 IBM Enterprise COBOL for z/OS  6.5.0 P260922       DEMO      Date 11/25/2026  Time 10:31:34   Page     3
+   LineID  PL SL  ----+-*A-1-B--+----2----+----3----+----4----+----5----+----6----+----7-|--+----8 Map and Cross Reference
+0  000010                    MOVE WS-INN TO WS-OUT.
+ ==000010==> IGYPS2121-S \"WS-INN\" was not defined as a data-name.  The statement was discarded.
+   000011                    MOVE WS-INN TO WS-OUT.
+ ==000011==> IGYPS2121-S \"WS-INN\" was not defined as a data-name.  The statement was discarded.
+0LineID  Message code  Message text
+
+     10  IGYPS2121-S   \"WS-INN\" was not defined as a data-name.  The statement was discarded.
+
+                       Same message on line:     11
+0End of compilation 1,  program DEMO,  highest severity 12.
+";
+
+    #[test]
+    fn compiler_source_lines() {
+        let dd = parse_file("JOB1/COBOL/SYSPRINT.txt", LISTING);
+        let lines: Vec<&str> = LISTING.lines().collect();
+        let at = |line: usize, column: usize| source_line_at(&dd, line, column, lines[line]);
+        // Embedded message: its line number and its ID lead to the line above.
+        assert_eq!(at(3, 4), Some(2));
+        assert_eq!(at(3, 15), Some(2));
+        assert_eq!(at(3, 40), None);
+        // Summary: the LineID, and each number of `Same message on line:`.
+        assert_eq!(at(8, 6), Some(2));
+        let same = lines[10].find("11").unwrap();
+        assert_eq!(at(10, same + 1), Some(4));
+        assert_eq!(at(10, 30), None);
+        // A source line itself is not a link.
+        assert_eq!(at(2, 5), None);
     }
 
     #[test]

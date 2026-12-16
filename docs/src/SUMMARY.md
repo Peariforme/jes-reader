@@ -12,6 +12,7 @@
 - [Problems panel](guide/problems.md)
 - [Outline and step summaries](guide/outline.md)
 - [Navigation and hovers](guide/navigation.md)
+- [COBOL compiler listings](guide/cobol-listings.md)
 - [Recognized files](guide/recognized-files.md)
 - [House rules](guide/house-rules.md)
 - [Command line](guide/cli.md)

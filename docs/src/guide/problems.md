@@ -12,6 +12,8 @@ JES Reader reports what went wrong in the job as diagnostics, in the Problems pa
 | Warning | Steps that ended with a return code above the threshold (4 by default) |
 | Information | Steps that did not run |
 
+In a COBOL compiler listing, the `IGY` messages are reported with the severity they print: see [COBOL compiler listings](cobol-listings.md).
+
 Change the threshold with the `jesReader.maxReturnCode` setting, or per step or program with [house rules](house-rules.md).
 
 ## Severity is not the message suffix

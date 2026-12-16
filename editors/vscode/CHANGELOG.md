@@ -9,6 +9,10 @@
 - More reason codes: `S013-1C`, `S013-60`, `S806-08`, `S878-10`, `S80A-10`, `S913-38`, `SB37-04`, `SD37-04`, `SE37-04`.
 - Hovers on `IEW`, `IEB`, `IOS`, `ADR` and `ARC` messages link to their page in the z/OS documentation.
 
+**COBOL compiler listings**
+
+- Enterprise COBOL compiler listings: the `IGY` messages of a compile step's `SYSPRINT` are reported with their severity and source line, once even when the listing prints them twice (embedded and in the summary), with an error per program whose compilation failed. Ctrl+click goes from a message to its source line; hovers explain the common messages and what each severity means; the Outline lists the programs and their messages.
+
 ## 0.2.1
 
 - An icon, and screenshots on this page.

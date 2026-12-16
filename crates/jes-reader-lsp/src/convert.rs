@@ -7,8 +7,8 @@
 use std::ops::Range;
 
 use jes_reader_core::{
-    Dd, DdKind, Finding, FindingSeverity, Options, Statement, StatementOrigin, Step, StepStatus,
-    analyze, duration_text,
+    Compilation, Dd, DdKind, Finding, FindingSeverity, Message, Options, Statement,
+    StatementOrigin, Step, StepStatus, analyze, duration_text,
 };
 use lsp_types::{
     CodeLens, Command, Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity,
@@ -183,21 +183,68 @@ pub fn symbols(dd: &Dd, lines: &Lines<'_>) -> Vec<DocumentSymbol> {
             dd.steps.iter().map(|s| step_symbol(s, lines)).collect()
         }
         DdKind::JesJcl => jcl_symbols(&dd.statements, lines),
+        DdKind::Other if !dd.compilations.is_empty() => dd
+            .compilations
+            .iter()
+            .map(|c| compilation_symbol(dd, c, lines))
+            .collect(),
         DdKind::Other => dd
             .messages
             .iter()
-            .map(|m| {
-                symbol(
-                    m.id.clone(),
-                    Some(m.text.clone()),
-                    SymbolKind::EVENT,
-                    lines.block(&m.lines),
-                    lines.span(m.lines.start, m.id_columns.clone()),
-                    Vec::new(),
-                )
-            })
+            .map(|m| message_symbol(m, lines))
             .collect(),
     }
+}
+
+fn message_symbol(m: &Message, lines: &Lines<'_>) -> DocumentSymbol {
+    let detail = match m.compiler.as_ref().and_then(|c| c.line_ids.first()) {
+        Some(line_id) => format!("line {line_id} · {}", m.text),
+        None => m.text.clone(),
+    };
+    symbol(
+        m.id.clone(),
+        Some(detail),
+        SymbolKind::EVENT,
+        lines.block(&m.lines),
+        lines.span(m.lines.start, m.id_columns.clone()),
+        Vec::new(),
+    )
+}
+
+/// A program of a compiler listing, with its messages: those of the
+/// summary, or the embedded ones when the listing has no summary.
+fn compilation_symbol(dd: &Dd, c: &Compilation, lines: &Lines<'_>) -> DocumentSymbol {
+    let in_program: Vec<&Message> = dd
+        .messages
+        .iter()
+        .filter(|m| m.compiler.is_some() && c.lines.contains(&m.lines.start))
+        .collect();
+    let summary = in_program
+        .iter()
+        .any(|m| m.compiler.as_ref().is_some_and(|x| !x.embedded));
+    let children = in_program
+        .into_iter()
+        .filter(|m| !summary || m.compiler.as_ref().is_some_and(|x| !x.embedded))
+        .map(|m| message_symbol(m, lines))
+        .collect();
+    let detail = match c.highest_severity {
+        Some(0) => "no messages".to_owned(),
+        Some(rc) => format!("RC {rc}"),
+        None => "not finished".to_owned(),
+    };
+    let name = match &c.program {
+        Some(program) => format!("Program {program}"),
+        None => "Compilation".to_owned(),
+    };
+    let selection = lines.content(c.end_line.unwrap_or(c.lines.start));
+    symbol(
+        name,
+        Some(detail),
+        SymbolKind::MODULE,
+        lines.block(&c.lines),
+        selection,
+        children,
+    )
 }
 
 /// Short outcome of a step: `RC 8`, `abend S0C7`.
@@ -251,6 +298,7 @@ pub fn semantic_tokens(dds: &[Dd], options: &Options, lines: &Lines<'_>) -> Sema
             let severity = findings
                 .iter()
                 .find(|f| f.line == m.lines.start && f.columns.as_ref() == Some(&m.id_columns))
+                .or_else(|| summary_twin(dd, m, &findings))
                 .map(|f| f.severity);
             let token_type = match severity {
                 Some(FindingSeverity::Error) => 0,
@@ -280,6 +328,17 @@ pub fn semantic_tokens(dds: &[Dd], options: &Options, lines: &Lines<'_>) -> Sema
         result_id: None,
         data,
     }
+}
+
+/// For an entry of a compiler message summary that the analysis does not
+/// report (the same message is embedded in the source listing): the
+/// finding of that embedded message, so that both are colored alike.
+fn summary_twin<'f>(dd: &Dd, m: &Message, findings: &'f [Finding]) -> Option<&'f Finding> {
+    m.compiler.as_ref().filter(|c| !c.embedded)?;
+    let compilation = dd.compilation_at(m.lines.start)?;
+    findings
+        .iter()
+        .find(|f| f.code == m.id && f.columns.is_some() && compilation.lines.contains(&f.line))
 }
 
 /// Code lenses: a summary above each step of JESYSMSG,
@@ -505,6 +564,39 @@ mod tests {
                 (11, 12), // STEP2: its DD
             ]
         );
+    }
+
+    #[test]
+    fn compiler_listing_outline() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/sysout");
+        let path = "JOB09001/COBOL/COBRUN/SYSPRINT.txt";
+        let text = String::from_utf8_lossy(&std::fs::read(root.join(path)).unwrap()).into_owned();
+        let dd = jes_reader_core::parse_file(path, &text);
+        let lines = Lines::new(&text);
+        let symbols = symbols(&dd, &lines);
+        assert_eq!(symbols.len(), 1);
+        assert_eq!(symbols[0].name, "Program NAMES");
+        assert_eq!(symbols[0].detail.as_deref(), Some("RC 12"));
+        // The summary entries, not their embedded copies.
+        let children: Vec<_> = symbols[0]
+            .children
+            .iter()
+            .flatten()
+            .map(|c| (c.name.as_str(), c.selection_range.start.line))
+            .collect();
+        assert_eq!(children, [("IGYPS2096-S", 215), ("IGYPS2121-S", 218)]);
+        assert!(
+            symbols[0].children.as_ref().unwrap()[1]
+                .detail
+                .as_deref()
+                .unwrap()
+                .starts_with("line 71 · ")
+        );
+
+        // Summary entries are colored like the embedded messages they repeat.
+        let tokens = semantic_tokens(&[dd], &Options::default(), &lines);
+        assert_eq!(tokens.data.len(), 5);
+        assert!(tokens.data.iter().all(|t| t.token_type == 0));
     }
 
     #[test]
