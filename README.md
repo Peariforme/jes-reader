@@ -32,6 +32,7 @@ Everything runs on your workstation: nothing is installed on z/OS, nothing is se
 - **Failures first**: abends (`S0C7`, `S806`, `U4038`…), JCL errors and missing data sets as errors, return codes above a threshold as warnings, each linked to the messages that explain it.
 - **The job at a glance**: steps in the Outline with their program and outcome; above each step, its return code, CPU and elapsed time.
 - **Navigation**: Ctrl+click from a message or a step to the expanded JCL, from a data set name to the data set in Zowe Explorer.
+- **COBOL compile errors**: open the `SYSPRINT` of a compile step, and each `IGY` message is in Problems with its source line number and its severity (`W` warning; `E`, `S`, `U` error). Ctrl+click goes to the source line.
 - **Explanations**: hovers on message IDs and abend codes, in plain words, with the reason code and a link to IBM Docs.
 - **House rules**: a small `.jesreader.toml` to silence a message or tolerate a return code, shared with your team.
 - **The same analysis in CI**: `jes-reader check` with text, JSON or SARIF output, `jes-reader summary` for a per-step report.

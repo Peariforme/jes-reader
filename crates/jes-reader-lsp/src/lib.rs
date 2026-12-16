@@ -560,14 +560,29 @@ impl Server<'_> {
         Some(Jcl { uri, text, dd })
     }
 
-    /// JCL statement behind the cursor, in the JESJCL of the same job.
+    /// JCL statement behind the cursor, in the JESJCL of the same job; in
+    /// a compiler listing, the source line a message is about.
     fn definition(&self, uri: &Uri, position: Position) -> Option<Location> {
+        if let Some(location) = self.source_line(uri, position) {
+            return Some(location);
+        }
         let (doc, target) = self.target(uri, position)?;
         let dd = doc.dd_at(usize::try_from(position.line).ok()?);
         let jcl = self.jcl_of(&doc.uri, dd)?;
         let statement = navigate::resolve(target, dd, &jcl.dd)?;
         let range = Lines::new(&jcl.text).content(statement.lines.start);
         Some(Location::new(jcl.uri, range))
+    }
+
+    /// Source line of the compiler message under the cursor, in the same
+    /// listing.
+    fn source_line(&self, uri: &Uri, position: Position) -> Option<Location> {
+        let doc = self.document(uri)?;
+        let line = usize::try_from(position.line).ok()?;
+        let lines = Lines::new(&doc.text);
+        let column = lines.byte_column(line, position.character);
+        let target = navigate::source_line_at(doc.dd_at(line), line, column, lines.line(line))?;
+        Some(Location::new(doc.uri.clone(), lines.content(target)))
     }
 
     /// Hover, most specific first: a message ID or an abend code (from the

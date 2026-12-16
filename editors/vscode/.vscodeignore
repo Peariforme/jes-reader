@@ -7,3 +7,4 @@ eslint.config.mjs
 **/*.map
 *.vsix
 dist/**
+server/*.old

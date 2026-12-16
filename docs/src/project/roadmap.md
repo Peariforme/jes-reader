@@ -33,7 +33,7 @@ Sysouts vary from site to site: installation exits change the step tables, expor
 
 ### A larger message catalog
 
-Hovers and severities come from a catalog of about 70 messages and 20 abend codes. Next:
+Hovers and severities come from a catalog of about 330 messages and 70 abend codes. Next:
 
 - more messages from the components jobs meet every day: data management (`IEC`, `IGD`, VSAM), sort products, Db2, CICS, IMS, Language Environment and the compilers;
 - the reason codes of the common abends (`S0C4`, `S806`, `Sx37`, `S913`…), and what to check for each.

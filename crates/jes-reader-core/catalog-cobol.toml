@@ -1,0 +1,162 @@
+# jes-reader catalog of Enterprise COBOL compiler messages (IGY).
+#
+# Same format and same rule as catalog.toml: our own short summaries, never
+# wording copied from IBM manuals. Keys are the message ID with the
+# severity IBM ships (IGYPS2121-S); a listing where the installation
+# changed the severity (MSGEXIT exit) still finds the entry, and the
+# severity printed in the listing is the one reported.
+#
+# The IBM Messages and Codes manual documents the back-end messages (CB,
+# PP: 5000 and 7000 series) one by one, but not the front-end ones (DS, GR,
+# LI, PA, PS, SC): those are meant to be read with the source line and the
+# Language Reference. Summaries below say what usually causes them.
+
+# --- IDENTIFICATION, ENVIRONMENT and DATA DIVISION scan (DS) ------------
+
+[messages."IGYDS0001-W"]
+title = "Missing blank"
+summary = "A separator such as a period was written right against the next word, without the blank COBOL requires. The compiler assumed the blank."
+action = "Add a space at the column the message gives."
+
+[messages."IGYDS0002-E"]
+title = "Invalid indicator in column 7"
+summary = "Column 7 of a fixed-format source line holds a character other than the indicators COBOL allows (*, /, D, -, or a blank). Often the source is shifted by one or more columns, or sequence numbers were not removed."
+action = "Check that the code starts in column 8 (area A) and that columns 1 to 6 hold only sequence numbers."
+
+[messages."IGYDS0027-S"]
+title = "Non-COBOL characters"
+summary = "The source contains characters that are not part of the COBOL character set outside literals and comments, for example after a bad code page conversion or a paste from another editor."
+action = "Look at the column given in the message; retype the characters or put them in a literal."
+
+[messages."IGYDS1089-S"]
+title = "Invalid word in a data description"
+summary = "The compiler found a word it did not expect in the IDENTIFICATION, ENVIRONMENT or DATA DIVISION (a misspelled clause, an unsupported keyword such as COMP-X, a missing period). It skipped ahead to the next level number, area A item or clause."
+action = "Fix the word quoted in the message. Later messages in the same entry are often consequences of this one."
+
+[messages."IGYDS1159-E"]
+title = "PICTURE missing"
+summary = "An elementary data item has no PICTURE clause and no USAGE that would make one unnecessary. The compiler assumed PICTURE X(1)."
+action = "Add the PICTURE clause, or check that the item was not meant to be a group with subordinate items."
+
+# --- COPY and REPLACE (LI) ----------------------------------------------
+
+[messages."IGYLI0020-W"]
+title = "COPY name truncated"
+summary = "A COPY text name is longer than a member name allows. The compiler used its first eight characters."
+action = "Check that the truncated name is the copybook you meant."
+
+[messages."IGYLI0025-E"]
+title = "Invalid COPY name"
+summary = "A COPY text name or library name contains characters that are not valid in a member name. The compiler replaced them and went on."
+action = "Fix the name in the COPY statement."
+
+[messages."IGYLI0048-S"]
+title = "Copybook not found"
+summary = "The member named in a COPY statement is in none of the libraries searched (SYSLIB, or the DD named after OF or IN). The text of the copybook is missing from the program, which usually causes more errors further down."
+action = "Check the member name and the SYSLIB concatenation of the compile step (or the library DD of COPY … OF)."
+
+[messages."IGYLI0049-S"]
+title = "COPY library not found"
+summary = "A COPY … OF or COPY … IN statement names a library for which the compile step has no DD statement."
+action = "Add the DD statement for that library to the compile step, or remove OF/IN to use SYSLIB."
+
+# --- PROCEDURE DIVISION (PS, PA) ----------------------------------------
+
+[messages."IGYPS0037-S"]
+title = "Ambiguous name"
+summary = "A data name or paragraph name is defined more than once and the reference does not say which one it means. The reference was discarded."
+action = "Qualify the name (FIELD OF GROUP-A) or rename one of the definitions."
+
+[messages."IGYPS2015-I"]
+title = "Empty paragraph"
+summary = "The paragraph or section before the one named contains no statement. Harmless in itself, often left by an editing mistake."
+
+[messages."IGYPS2023-I"]
+title = "Paragraphs outside a section"
+summary = "The program uses sections, but some paragraphs before the first section do not belong to any section."
+
+[messages."IGYPS2047-W"]
+title = "INITIALIZE did nothing"
+summary = "An INITIALIZE operand has no subordinate item that the statement can set (for example a group whose subordinate items are all FILLER), so it was not initialized."
+action = "Check the data description of the operand, or use INITIALIZE … WITH FILLER or a MOVE."
+
+[messages."IGYPS2072-S"]
+title = "Invalid word in a statement"
+summary = "The compiler found a word that cannot appear where it is, in the PROCEDURE DIVISION, and skipped to the next verb, period or paragraph name. Typical causes: a misspelled verb, a missing period or END- scope terminator, or a statement that needs a preprocessor (EXEC CICS, EXEC SQL) that did not run."
+action = "Look at the word quoted in the message and the statement just before it."
+
+[messages."IGYPS2096-S"]
+title = "Incomplete condition"
+summary = "A conditional expression (IF, EVALUATE, PERFORM UNTIL…) is missing an operand or an operator, so its incomplete part was discarded."
+action = "Check the condition on the line given, for example a dangling AND or OR, or an unbalanced parenthesis."
+
+[messages."IGYPS2106-S"]
+title = "Operand not allowed in this statement"
+summary = "An operand or keyword is not valid in the statement where it appears (for example a data item of the wrong category, or a phrase the verb does not accept). The statement was discarded."
+action = "Check the format of the statement in the Language Reference."
+
+[messages."IGYPS2121-S"]
+title = "Data name not defined"
+summary = "A statement refers to a data name that is not defined in the program. The statement was discarded. Usual causes: a typo, a copybook that was not copied, or a field that exists under another name or qualifier."
+action = "Check the spelling, the COPY statements, and the SYSLIB concatenation if the field comes from a copybook."
+
+# --- Whole program (SC) -------------------------------------------------
+
+[messages."IGYSC2025-W"]
+title = "LINKAGE item without addressability"
+summary = "The program refers to a LINKAGE SECTION item that has no addressability: it is not in the USING phrase of the PROCEDURE DIVISION or of an ENTRY, and no SET ADDRESS OF gives it an address. At run time the reference would use an invalid address."
+action = "Add the item to PROCEDURE DIVISION USING, or set its address before using it."
+
+# --- Code generation and optimization (CB) ------------------------------
+
+[messages."IGYCB7300-W"]
+title = "Unreachable code"
+summary = "The optimizer found statements that can never run and removed them from the object code."
+action = "Check the control flow around the lines given: a GO TO, GOBACK or STOP RUN just before them, or a condition that is always false."
+
+[messages."IGYCB7307-W"]
+title = "Possible division by zero"
+summary = "The compiler can tell that this statement divides by zero, which would cause an exception at run time."
+action = "Check the divisor of the statement."
+
+[messages."IGYCB7309-W"]
+title = "PERFORM calls itself"
+summary = "A PERFORM can reach itself again before it ends (recursive PERFORM), which COBOL does not support and which can loop."
+action = "Check the PERFORM chain from the paragraph given."
+
+[messages."IGYCB7310-W"]
+title = "PERFORM never returns"
+summary = "The end of the range of this PERFORM can never be reached, so control never comes back after it, for example because of a GO TO out of the range."
+action = "Check the control flow of the performed paragraphs."
+
+[messages."IGYCB7311-W"]
+title = "Data item used before set"
+summary = "The compiler found a path where a data item is used before any value has been put into it."
+action = "Give the item a VALUE clause or set it before the first use."
+
+[messages."IGYCB7317-W"]
+title = "Reference modification out of range"
+summary = "A reference modification (FIELD(start:length)) goes beyond the last character of the data item, as far as the compiler can tell from constant values."
+action = "Check the start position and length against the size of the item."
+
+[messages."IGYCB7145-U"]
+title = "Compiler out of memory"
+summary = "The compiler did not get enough storage to go on and stopped."
+action = "Raise REGION (and MEMLIMIT) on the compile step."
+
+# --- Any phase (PP) -----------------------------------------------------
+
+[messages."IGYPP5294-U"]
+title = "Compiler out of memory"
+summary = "The compiler did not get enough storage to go on and stopped."
+action = "Raise REGION (and MEMLIMIT) on the compile step."
+
+[messages."IGYPP7154-U"]
+title = "Wrong SYSLIN attributes"
+summary = "The SYSLIN data set that receives the object code does not have the attributes the compiler needs (fixed-blocked records of 80 bytes)."
+action = "Fix the DCB of SYSLIN in the compile step, or let the procedure allocate it."
+
+[messages."IGYPP7305-U"]
+title = "Language Environment not available"
+summary = "The compiler needs the Language Environment run-time library while it runs, and could not find it."
+action = "Add the Language Environment SCEERUN library to STEPLIB of the compile step, or ask your system programmer to put it in the link list."

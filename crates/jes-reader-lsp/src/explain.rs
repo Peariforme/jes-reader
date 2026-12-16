@@ -4,6 +4,7 @@
 use jes_reader_core::catalog::{
     ZOS_RELEASE, catalog, catalog_issue_url, docs_url, leading_abend, message_page_url,
 };
+use jes_reader_core::cobol::{is_fips, phase, reference, severity};
 use jes_reader_core::{Dd, Message};
 
 /// Message whose ID is under byte column `column` of line `line`.
@@ -28,13 +29,14 @@ pub fn message_hover(message: &Message) -> String {
         }
         None => format!("[{id} in IBM Docs]({search})"),
     };
+    let compiler = compiler_details(message);
     let Some(entry) = catalog().message(id) else {
         return format!(
-            "**{id}**\n\nNot in the JES Reader catalog yet: [ask for it on GitHub]({}).\n\n{link}",
+            "**{id}**{compiler}\n\nNot in the JES Reader catalog yet: [ask for it on GitHub]({}).\n\n{link}",
             catalog_issue_url(id)
         );
     };
-    let mut out = format!("**{id}** · {}\n\n{}", entry.title, entry.summary);
+    let mut out = format!("**{id}** · {}{compiler}\n\n{}", entry.title, entry.summary);
     if let Some((code, reason)) = leading_abend(&message.text)
         && let Some(meaning) = catalog().abend(&code).and_then(|a| a.reason(reason))
     {
@@ -44,6 +46,50 @@ pub fn message_hover(message: &Message) -> String {
         out.push_str(&format!("\n\n*{action}*"));
     }
     out.push_str(&format!("\n\n{link}"));
+    out
+}
+
+/// For an Enterprise COBOL compiler message: the source lines, what its
+/// severity means for the compilation, and the compiler phase that issued
+/// it. Empty for any other message.
+fn compiler_details(message: &Message) -> String {
+    let Some(compiler) = &message.compiler else {
+        return String::new();
+    };
+    let id = &message.id;
+    let mut out = String::new();
+    match compiler.line_ids.as_slice() {
+        [] => {}
+        [one] => out.push_str(&format!("\n\nSource line **{one}**.")),
+        many => {
+            let list: Vec<String> = many.iter().map(|n| format!("**{n}**")).collect();
+            out.push_str(&format!("\n\nSource lines {}.", list.join(", ")));
+        }
+    }
+    if is_fips(id) {
+        out.push_str(
+            "\n\nCOBOL standard conformance message (`FLAGSTD` option): not an error in the program.",
+        );
+    } else if let Some((name, rc)) = severity(id) {
+        let letter = &id[id.len() - 1..];
+        out.push_str(&format!(
+            "\n\nSeverity **{letter}**, {name}: return code {rc} for the compilation"
+        ));
+        out.push_str(match rc {
+            0 | 4 => ".",
+            8 => "; the compiler tried to correct the statement, the program may not do what was written.",
+            12 => "; the compiler could not correct the error, the program must not be run.",
+            _ => "; the compilation stopped.",
+        });
+    }
+    if let Some(phase) = phase(id) {
+        out.push_str(&format!(" Issued by the compiler phase *{phase}*."));
+    }
+    if let Some(division) = reference(id) {
+        out.push_str(&format!(
+            " IBM does not explain these messages one by one: read the statement at the line given with the {division} chapter of the Enterprise COBOL Language Reference."
+        ));
+    }
     out
 }
 
@@ -171,6 +217,32 @@ mod tests {
             "{text}"
         );
         assert!(message_at(&dd, 0, 12).is_none());
+
+        let dd = jes_reader_core::parse_file(
+            "JOB1/COBOL/SYSPRINT.txt",
+            "0LineID  Message code  Message text\n\
+             \x20    71  IGYPS2121-S   \"X\" was not defined as a data-name.\n\
+             \x20                      Same message on line:     72\n\
+             \x20    80  IGYPA3999-E   Something new.\n",
+        );
+        let text = message_hover(message_at(&dd, 1, 10).unwrap());
+        assert!(
+            text.starts_with("**IGYPS2121-S** · Data name not defined"),
+            "{text}"
+        );
+        assert!(text.contains("Source lines **71**, **72**."), "{text}");
+        assert!(
+            text.contains("Severity **S**, severe error: return code 12"),
+            "{text}"
+        );
+        assert!(text.contains("*PROCEDURE DIVISION syntax*"), "{text}");
+        assert!(text.contains("PROCEDURE DIVISION chapter"), "{text}");
+        let text = message_hover(message_at(&dd, 3, 10).unwrap());
+        assert!(text.contains("Not in the JES Reader catalog yet"), "{text}");
+        assert!(
+            text.contains("Severity **E**, error: return code 8"),
+            "{text}"
+        );
 
         let dd = jes_reader_core::parse_file(
             "JOB00901/JES2/JESYSMSG.txt",

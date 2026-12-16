@@ -193,6 +193,13 @@ fn shift(dd: &mut Dd, offset: usize) {
     for st in &mut dd.statements {
         range(&mut st.lines);
     }
+    for c in &mut dd.compilations {
+        range(&mut c.lines);
+        c.end_line = c.end_line.map(|l| l + offset);
+        for (_, line) in &mut c.source_lines {
+            *line += offset;
+        }
+    }
 }
 
 #[cfg(test)]

@@ -68,10 +68,27 @@ pub struct Catalog {
     abends: HashMap<String, AbendEntry>,
 }
 
+/// Compiler messages (`catalog-cobol.toml`), kept in their own file.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CompilerCatalog {
+    messages: HashMap<String, MessageEntry>,
+}
+
 impl Catalog {
-    /// Entry of a message ID (`IEC141I`, `$HASP395`).
+    /// Entry of a message ID (`IEC141I`, `$HASP395`). A compiler message
+    /// whose severity the installation changed (`IGYPS2121-E` instead of
+    /// `IGYPS2121-S`) finds the entry of the same number.
     pub fn message(&self, id: &str) -> Option<&MessageEntry> {
-        self.messages.get(id)
+        self.messages.get(id).or_else(|| {
+            if !crate::cobol::is_compiler_message_id(id) {
+                return None;
+            }
+            let base = crate::cobol::base_id(id);
+            ["I", "W", "E", "S", "U"]
+                .iter()
+                .find_map(|s| self.messages.get(&format!("{base}-{s}")))
+        })
     }
 
     /// Entry of an abend code (`S0C7`, `U4038`).
@@ -94,7 +111,12 @@ pub fn catalog() -> &'static Catalog {
     CATALOG.get_or_init(|| {
         // A broken catalog fails the `catalog_loads` test, never at run time
         // in a released binary.
-        toml::from_str(include_str!("../catalog.toml")).expect("catalog.toml is valid")
+        let mut catalog: Catalog =
+            toml::from_str(include_str!("../catalog.toml")).expect("catalog.toml is valid");
+        let compiler: CompilerCatalog = toml::from_str(include_str!("../catalog-cobol.toml"))
+            .expect("catalog-cobol.toml is valid");
+        catalog.messages.extend(compiler.messages);
+        catalog
     })
 }
 
@@ -106,7 +128,8 @@ pub const ZOS_RELEASE: &str = "3.2";
 /// Db2 `DSN`, Fault Analyzer `IDI`) are documented elsewhere: they only get
 /// the search link.
 const ZOS_PREFIXES: &[&str] = &[
-    "$HASP", "IEF", "IEC", "IGD", "IEA", "CSV", "IDC", "ICH", "IRR", "CEE",
+    "$HASP", "IEF", "IEC", "IGD", "IEA", "CSV", "IDC", "ICH", "IRR", "CEE", "IEW", "IEB", "IOS",
+    "ADR", "ARC",
 ];
 
 /// Page of a message in the z/OS documentation
@@ -174,6 +197,46 @@ mod tests {
         assert!(c.message("$HASP395").is_some());
         assert_eq!(c.abend("S0C7").unwrap().title, "Data exception");
         assert!(c.message("NOPE001I").is_none());
+        assert_eq!(
+            c.message("IGYPS2121-S").unwrap().title,
+            "Data name not defined"
+        );
+        // Severity changed by the installation (MSGEXIT): same entry.
+        assert_eq!(c.message("IGYPS2121-E"), c.message("IGYPS2121-S"));
+        assert!(c.message("IGYPS9999-S").is_none());
+    }
+
+    /// Messages whose suffix says nothing of their severity.
+    #[test]
+    fn severity_overrides() {
+        let c = catalog();
+        let severity = |id: &str| c.message(id).unwrap().severity;
+        for id in [
+            "ICH408I", "IEF253I", "IEFC612I", "IEC143I", "ICE007A", "$HASP106",
+        ] {
+            assert_eq!(severity(id), Some(CatalogSeverity::Error), "{id}");
+        }
+        assert_eq!(severity("IEFC657I"), Some(CatalogSeverity::Warning));
+        assert_eq!(severity("IEF234E"), Some(CatalogSeverity::Info));
+        assert_eq!(severity("IEF373I"), None);
+    }
+
+    /// An IEC message naming an abend code (`OPEN failed (213)`) has a
+    /// catalog entry for that abend.
+    #[test]
+    fn iec_abends_exist() {
+        let c = catalog();
+        for (id, e) in &c.messages {
+            if let Some(code) = e
+                .title
+                .strip_suffix(')')
+                .and_then(|t| t.rsplit_once('('))
+                .map(|(_, code)| code)
+                .filter(|code| code.len() == 3 && id.starts_with("IEC"))
+            {
+                assert!(c.abend(&format!("S{code}")).is_some(), "{id}: S{code}");
+            }
+        }
     }
 
     #[test]
@@ -191,7 +254,10 @@ mod tests {
         let c = catalog();
         for (id, e) in &c.messages {
             assert!(!e.title.is_empty() && !e.summary.is_empty(), "{id}");
-            assert!(crate::msgid::is_message_id(id), "not a message ID: {id}");
+            assert!(
+                crate::msgid::is_message_id(id) || crate::cobol::is_compiler_message_id(id),
+                "not a message ID: {id}"
+            );
         }
         for (code, e) in &c.abends {
             assert!(!e.title.is_empty() && !e.summary.is_empty(), "{code}");
@@ -245,6 +311,10 @@ mod tests {
         assert_eq!(
             message_page_url("$HASP395").as_deref(),
             Some("https://www.ibm.com/docs/en/zos/3.2.0?topic=messages-hasp395")
+        );
+        assert_eq!(
+            message_page_url("IEW2456E").as_deref(),
+            Some("https://www.ibm.com/docs/en/zos/3.2.0?topic=messages-iew2456e")
         );
         assert_eq!(message_page_url("IGZ0035S"), None);
         assert_eq!(message_page_url("DSNT408I"), None);
