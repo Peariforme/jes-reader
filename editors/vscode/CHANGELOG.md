@@ -12,6 +12,7 @@
 **COBOL compiler listings**
 
 - Enterprise COBOL compiler listings: the `IGY` messages of a compile step's `SYSPRINT` are reported with their severity and source line, once even when the listing prints them twice (embedded and in the summary), with an error per program whose compilation failed. Ctrl+click goes from a message to its source line; hovers explain the common messages and what each severity means; the Outline lists the programs and their messages.
+- A compiler listing opened from Zowe Explorer is read as a sysout even when a COBOL extension claimed it by its name (`….COBOL.COBRUN.SYSPRINT.n`, the compile step of the IBM procedures being called `COBOL`), or when it would stay plain text.
 
 ## 0.2.1
 

@@ -216,12 +216,30 @@ const JES2_FIRST_LINE =
   /^(1?\s*J E S 2 {2}J O B {2}L O G|\s*STMT NO\. MESSAGE|\s{7,9}1 \/\/\S+\s+JOB\b)/;
 
 /**
- * Plain text documents that are sysouts get our language. VS Code applies
- * `firstLine` only when the file name gives no language, so a spool saved
- * as `.txt` (BMC AMI DevX) would otherwise stay plain text.
+ * Page header of an Enterprise COBOL compiler listing, with or without the
+ * ASA column: `1PP 5655-EC6 IBM Enterprise COBOL for z/OS  6.5.0 …`. Older
+ * releases print it in upper case.
+ */
+const COBOL_LISTING_FIRST_LINE = /^1?\s*PP 5655-\w+ IBM Enterprise COBOL\b/i;
+
+/**
+ * Sysouts that VS Code did not give our language get it:
+ *
+ * - Plain text that starts like a JES2 system DD or a COBOL compiler
+ *   listing. VS Code applies `firstLine` only when the file name gives no
+ *   language, so a spool saved as `.txt` (BMC AMI DevX) or a `SYSPRINT`
+ *   opened from Zowe Explorer would otherwise stay plain text.
+ * - A COBOL compiler listing that a COBOL extension claimed by its name: the
+ *   compile step of the IBM procedures is called `COBOL`, so Zowe Explorer
+ *   names its `SYSPRINT` `<job>.<jobid>.COBOL.<step>.SYSPRINT.<n>`, which
+ *   matches the `*COBOL*` patterns of COBOL extensions. Only a document whose
+ *   first line is the compiler's page header is changed: COBOL source never
+ *   starts with it.
  */
 async function detectSysout(document: vscode.TextDocument): Promise<void> {
-  if (document.languageId !== 'plaintext') {
+  const plainText = document.languageId === 'plaintext';
+  const cobol = document.languageId.toLowerCase().includes('cobol');
+  if (!plainText && !cobol) {
     return;
   }
   for (let line = 0; line < Math.min(document.lineCount, 5); line++) {
@@ -229,7 +247,13 @@ async function detectSysout(document: vscode.TextDocument): Promise<void> {
     if (text.trim() === '') {
       continue;
     }
-    if (JES2_FIRST_LINE.test(text)) {
+    if (COBOL_LISTING_FIRST_LINE.test(text)) {
+      log.info(
+        `${documentName(document.uri)}: ${document.languageId} document that starts like a ` +
+          'COBOL compiler listing, read as a sysout',
+      );
+      await vscode.languages.setTextDocumentLanguage(document, LANGUAGE);
+    } else if (plainText && JES2_FIRST_LINE.test(text)) {
       log.info(`${documentName(document.uri)}: plain text that starts like a JES2 DD, read as a sysout`);
       await vscode.languages.setTextDocumentLanguage(document, LANGUAGE);
     }
