@@ -569,13 +569,13 @@ mod tests {
     #[test]
     fn compiler_listing_outline() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/sysout");
-        let path = "JOB09001/COBOL/COBRUN/SYSPRINT.txt";
+        let path = "JOB03160/COBOL/COBRUN/SYSPRINT.txt";
         let text = String::from_utf8_lossy(&std::fs::read(root.join(path)).unwrap()).into_owned();
         let dd = jes_reader_core::parse_file(path, &text);
         let lines = Lines::new(&text);
         let symbols = symbols(&dd, &lines);
         assert_eq!(symbols.len(), 1);
-        assert_eq!(symbols[0].name, "Program NAMES");
+        assert_eq!(symbols[0].name, "Program JRCOMPE");
         assert_eq!(symbols[0].detail.as_deref(), Some("RC 12"));
         // The summary entries, not their embedded copies.
         let children: Vec<_> = symbols[0]
@@ -584,13 +584,13 @@ mod tests {
             .flatten()
             .map(|c| (c.name.as_str(), c.selection_range.start.line))
             .collect();
-        assert_eq!(children, [("IGYPS2096-S", 215), ("IGYPS2121-S", 218)]);
+        assert_eq!(children, [("IGYPS2094-S", 125), ("IGYPS2121-S", 128)]);
         assert!(
             symbols[0].children.as_ref().unwrap()[1]
                 .detail
                 .as_deref()
                 .unwrap()
-                .starts_with("line 71 · ")
+                .starts_with("line 11 · ")
         );
 
         // Summary entries are colored like the embedded messages they repeat.

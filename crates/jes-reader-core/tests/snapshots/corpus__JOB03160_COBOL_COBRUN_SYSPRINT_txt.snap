@@ -1,0 +1,26 @@
+---
+source: crates/jes-reader-core/tests/corpus.rs
+expression: "render(&relative, &dd)"
+---
+file: JOB03160/COBOL/COBRUN/SYSPRINT.txt
+DD SYSPRINT (Other), ASA: yes, 141 lines
+job: ? JOB03160
+
+messages:
+  L99-100 col.14-24 IGYPS2094-S [embedded, source 9] A literal or an expression was expected following a relational operator, but "MOVE" was found.  The "PERFORM" statement was discarded.
+  L105 col.14-24 IGYPS2121-S [embedded, source 11] "WS-INN" was not defined as a data-name.  The statement was discarded.
+  L109 col.14-24 IGYPS2121-S [embedded, source 12] "WS-INN" was not defined as a data-name.  The statement was discarded.
+  L126-127 col.10-20 IGYPS2094-S [summary, source 9] A literal or an expression was expected following a relational operator, but "MOVE" was found.  The "PERFORM" statement was discarded.
+  L129-131 col.10-20 IGYPS2121-S [summary, source 11,12] "WS-INN" was not defined as a data-name.  The statement was discarded.
+
+compilations:
+  L1-141 program JRCOMPE: highest severity 12, end L140, source lines 1 (L89) to 13 (L111)
+
+findings:
+  L99 error [IGYPS2094-S] Line 9: A literal or an expression was expected following a relational operator, but "MOVE" was found.  The "PERFORM" statement was discarded.
+  L105 error [IGYPS2121-S] Line 11: Data name not defined: "WS-INN" was not defined as a data-name.  The statement was discarded.
+  L109 error [IGYPS2121-S] Line 12: Data name not defined: "WS-INN" was not defined as a data-name.  The statement was discarded.
+  L140 error [RC] Compilation of JRCOMPE failed: highest severity 12 (severe errors)
+    ↳ L99 Cause: Line 9: A literal or an expression was expected following a relational operator, but "MOVE" was found.  The "PERFORM" statement was discarded.
+    ↳ L105 Cause: Line 11: Data name not defined: "WS-INN" was not defined as a data-name.  The statement was discarded.
+    ↳ L109 Cause: Line 12: Data name not defined: "WS-INN" was not defined as a data-name.  The statement was discarded.

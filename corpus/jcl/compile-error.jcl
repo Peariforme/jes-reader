@@ -3,7 +3,7 @@
 //*--------------------------------------------------------------------
 //* CASE compile error: an undefined data name used twice
 //* (IGYPS2121-S, "Same message on line") and an incomplete condition
-//* (IGYPS2096-S). The COBOL step ends with RC 12, LKED and GO do not
+//* (IGYPS2094-S). The COBOL step ends with RC 12, LKED and GO do not
 //* run.
 //*--------------------------------------------------------------------
 //COBRUN   EXEC IGYWCLG

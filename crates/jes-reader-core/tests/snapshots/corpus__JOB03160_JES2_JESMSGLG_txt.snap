@@ -1,0 +1,25 @@
+---
+source: crates/jes-reader-core/tests/corpus.rs
+expression: "render(&relative, &dd)"
+---
+file: JOB03160/JES2/JESMSGLG.txt
+DD JESMSGLG (JesMsgLg), ASA: yes, 21 lines
+job: JRCOMPE JOB03160
+end of job: ReturnCode(12)
+
+steps:
+  L10-10 COBRUN.COBOL: Completed { return_code: 12 } (L10) PGM=IGYCRCTL CPU 0.00 s elapsed 0.00 s
+  L11-11 COBRUN.LKED: NotRun (L11) PGM=IEWBLINK CPU 0.00 s elapsed 0.00 s
+  L12-12 COBRUN.GO: NotRun (L12) PGM=*.LKED.SYSLMOD CPU 0.00 s elapsed 0.00 s
+
+messages:
+  L4 col.21-27 IRR010I USERID Z99999   IS ASSIGNED TO THIS JOB.
+  L5 col.21-27 IEF677I WARNING MESSAGE(S) FOR JOB JRCOMPE  ISSUED
+  L6 col.21-29 ICH70001I Z99999   LAST ACCESS AT 06:51:21 ON WEDNESDAY, DECEMBER 16, 2026
+  L7 col.21-28 $HASP373 JRCOMPE  STARTED - INIT 1    - CLASS A        - SYS S0W1
+  L14 col.21-28 $HASP395 JRCOMPE  ENDED - RC=0012
+
+findings:
+  L10 warning [RC] Step COBRUN.COBOL: return code 12
+  L11 info [FLUSH] Step COBRUN.LKED did not run
+  L12 info [FLUSH] Step COBRUN.GO did not run
