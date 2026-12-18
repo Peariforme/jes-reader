@@ -151,6 +151,7 @@ pub fn analyze(dd: &Dd, options: &Options) -> Vec<Finding> {
 
     compilation_findings(dd, &mut findings);
     relate_causes(&mut findings, &step_findings);
+    relate_run_ends(&mut findings);
     findings.sort_by_key(|f| (f.severity, f.line));
     findings
 }
@@ -174,21 +175,58 @@ fn relate_causes(findings: &mut [Finding], step_findings: &[(usize, Range<usize>
             })
             .map(|(i, _)| i)
             .collect();
-        for &cause in &causes {
-            let (step_line, step_message) = {
-                let step = &findings[*step_index];
-                (step.line, step.message.clone())
-            };
-            let related = Related {
-                line: findings[cause].line,
-                message: format!("Cause: {}", findings[cause].message),
-            };
-            findings[*step_index].related.push(related);
-            findings[cause].related.push(Related {
-                line: step_line,
-                message: step_message,
-            });
-        }
+        link_causes(findings, *step_index, &causes);
+    }
+}
+
+/// Links each message that ends a utility or tool run (`ends_run` in the
+/// catalog: `DSNU017I`, `ADB5185E`) to the error messages before it in the
+/// DD, back to the previous such message. As for steps, only messages the
+/// catalog knows count as causes.
+fn relate_run_ends(findings: &mut [Finding]) {
+    let ends_run =
+        |f: &Finding| f.columns.is_some() && catalog().message(&f.code).is_some_and(|e| e.ends_run);
+    let mut ends: Vec<usize> = (0..findings.len())
+        .filter(|&i| ends_run(&findings[i]))
+        .collect();
+    ends.sort_by_key(|&i| findings[i].line);
+    let mut previous = None;
+    for end in ends {
+        let line = findings[end].line;
+        let causes: Vec<usize> = findings
+            .iter()
+            .enumerate()
+            .filter(|(i, f)| {
+                *i != end
+                    && f.severity == FindingSeverity::Error
+                    && f.line < line
+                    && previous.is_none_or(|p| f.line > p)
+                    && !ends_run(f)
+                    && catalog().message(&f.code).is_some()
+            })
+            .map(|(i, _)| i)
+            .collect();
+        link_causes(findings, end, &causes);
+        previous = Some(line);
+    }
+}
+
+/// Links `effect` to each of its `causes`, both ways.
+fn link_causes(findings: &mut [Finding], effect: usize, causes: &[usize]) {
+    for &cause in causes {
+        let (effect_line, effect_message) = {
+            let effect = &findings[effect];
+            (effect.line, effect.message.clone())
+        };
+        let related = Related {
+            line: findings[cause].line,
+            message: format!("Cause: {}", findings[cause].message),
+        };
+        findings[effect].related.push(related);
+        findings[cause].related.push(Related {
+            line: effect_line,
+            message: effect_message,
+        });
     }
 }
 
