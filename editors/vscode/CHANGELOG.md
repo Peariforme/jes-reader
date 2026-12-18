@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 **Db2 utilities and Db2 Administration Tool**
 
