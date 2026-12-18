@@ -32,6 +32,11 @@ pub struct MessageEntry {
     pub action: Option<String>,
     /// Severity override.
     pub severity: Option<CatalogSeverity>,
+    /// The message reports that a utility or tool stopped because of the
+    /// errors reported before it (`DSNU017I`): those errors are linked to
+    /// it as its causes.
+    #[serde(default)]
+    pub ends_run: bool,
 }
 
 /// Catalog entry of an abend code.

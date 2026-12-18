@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+**Db2 utilities and Db2 Administration Tool**
+
+- Db2 utility errors that end in `I` are reported as errors: resource unavailable (`DSNT500I`), utility abended (`DSNU017I`), CHECK-pending status (`DSNU321I`), image copy data set already used (`DSNU407I`). New entries for `DSNU012I` and `DSNU408I`.
+- A message that ends a utility or tool run (`DSNU017I`, `ADB5185E`) is linked to the errors before it: Problems shows the resource unavailable as the cause of the utility abend.
+- Db2 Administration Tool: a Db2 error printed on several lines under the same ID (`ADB7955E`) is one problem instead of one per line. New entries for `ADBT050E`, `ADB7953I`, `ADB7955E`, `ADB5185E` and `ADBT010W`.
+
 ## 0.3.0
 
 **A larger message catalog**

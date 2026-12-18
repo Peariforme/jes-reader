@@ -10,6 +10,9 @@
 #   severity  "error", "warning" or "info" (optional): overrides the message
 #             suffix, for messages whose suffix is misleading (IEF453I ends
 #             in I but means JCL ERROR) or that should not be reported
+#   ends_run  true for a message saying that a utility or tool stopped
+#             because of errors (DSNU017I): the error messages reported
+#             before it in the same DD are linked to it as its causes
 #
 # [abends.<code>]   S0C7 for a system abend, U4038 for a user abend
 #   title, summary, action as above
@@ -1405,8 +1408,10 @@ title = "SQLSTATE"
 summary = "SQLSTATE of the SQL error or warning reported just before."
 
 [messages.DSNT500I]
+severity = "error"
 title = "Db2 resource unavailable"
 summary = "Db2 could not get a resource it needed (a table space, an index, a lock); the message gives the reason code, the resource type and its name."
+action = "Look up the reason code, then check the named resource: stopped, in a restricted status, or held by another job."
 
 [messages.DSNU010I]
 title = "Db2 utility complete"
@@ -1445,6 +1450,57 @@ summary = "The Db2 utility control statement being processed."
 [messages.DSNU1044I]
 title = "Utility input"
 summary = "How the Db2 utility reads its SYSIN (EBCDIC or Unicode)."
+
+[messages.DSNU012I]
+title = "Db2 utility terminated"
+summary = "The Db2 utility stopped before the end; the message gives its highest return code. The messages before it say why."
+
+[messages.DSNU017I]
+severity = "error"
+ends_run = true
+title = "Db2 utility abended"
+summary = "The Db2 database services address space abended while running the utility, which ends it. REASON is the abend: four hex digits for a system abend, eight for a Db2 reason code. CAUSE, when present, is extra data for IBM support."
+action = "Look at the messages just before it for the cause (a resource unavailable, for example). The utility stays in SYSIBM.SYSUTIL: restart it once fixed, or remove it with -TERM UTILITY."
+
+[messages.DSNU321I]
+severity = "error"
+title = "CHECK-pending prohibits processing"
+summary = "The utility cannot process the named table space because it is in CHECK-pending status."
+action = "Clear the CHECK-pending status (CHECK DATA for the table space, for example), then rerun the utility."
+
+[messages.DSNU407I]
+severity = "error"
+title = "Data set already holds an image copy"
+summary = "The data set given to COPY for the image copy already holds an earlier image copy known to Db2, so the utility does not write over it. DSNU408I just after names that data set."
+action = "Give each image copy a new data set (a new GDG generation, or a name with the date and time)."
+
+[messages.DSNU408I]
+title = "Existing image copy"
+summary = "Data set, volume and date of the earlier image copy reported by DSNU407I."
+
+# --- Db2 Administration Tool --------------------------------------------
+
+[messages.ADBT050E]
+title = "Db2 Admin Tool SQL error"
+summary = "A Db2 Administration Tool batch run got an SQL error on the command and function named in the message. The SQL statement (ADB7953I) and the Db2 error (ADB7955E) follow."
+
+[messages.ADB7953I]
+title = "SQL statement"
+summary = "Start of the SQL statement that failed, as Db2 Administration Tool shows it (possibly cut)."
+
+[messages.ADB7955E]
+title = "SQL error details"
+summary = "The Db2 error that Db2 Administration Tool got, repeated on each line under the same ID: SQLCODE and its text (DSNT408I), SQLSTATE (DSNT418I) and diagnostic fields."
+action = "Look up the SQLCODE; for -904 (resource unavailable), the reason code and the resource name say what was missing."
+
+[messages.ADB5185E]
+ends_run = true
+title = "Db2 Admin Tool run ending"
+summary = "Db2 Administration Tool stops the run because of the errors reported before this message."
+
+[messages.ADBT010W]
+title = "Rollback after an error"
+summary = "Db2 Administration Tool rolled back the changes of the run after the error reported before."
 
 # --- IMS ----------------------------------------------------------------
 
